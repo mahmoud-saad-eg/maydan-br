@@ -81,7 +81,7 @@
     m.position.set(x, h / 2, z);
     if (ry) m.rotation.y = ry;
     scene.add(m);
-    if (h > 1.1) blockers.push({ x: x, z: z, hw: Math.max(w, d) / 2 * (ry ? 0.8 : 1), hd: Math.max(w, d) / 2 * (ry ? 0.8 : 1) });
+    if (h > 1.1) blockers.push({ x: x, z: z, hw: w / 2, hd: d / 2 });
     return m;
   }
   function addRoof(x, z, w, d, color) {
@@ -105,7 +105,13 @@
   }
 
   /* buildings: a simple square with a doorway gap on one side */
+  var interiors = [];
   function house(cx, cz, w, d, h, wallC, roofC) {
+    interiors.push({ x: cx, z: cz, w: w - 1.8, d: d - 1.8 });
+    if (Math.random() < 0.7) {
+      var kx = cx + rand(-w * 0.24, w * 0.24), kz = cz + rand(-d * 0.24, d * 0.24);
+      addBlock(kx, kz, 1.1, 0.9, 1.1, 0x8a6f4a);
+    }
     var t = 0.42;
     addRoof(cx, cz, w + 0.4, d + 0.4, roofC);
     var sides = [
@@ -272,7 +278,15 @@
     var armL = new T.Mesh(geoBox, mat(c)); armL.scale.set(0.16, 0.6, 0.16); armL.position.set(-0.36, 1.06, -0.06); g.add(armL);
     var armR = armL.clone(); armR.position.x = 0.36; g.add(armR);
     var rg = new T.Mesh(geoBox, mat(0x1d2229)); rg.scale.set(0.09, 0.09, 0.6); rg.position.set(0.36, 1.06, -0.4); g.add(rg);
+    var fl = new T.Mesh(new T.PlaneGeometry(0.55, 0.55), new T.MeshBasicMaterial({
+      color: 0xffd08a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false
+    }));
+    fl.position.set(0.36, 1.06, -0.74); g.add(fl);
+    var alertM = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), new T.MeshBasicMaterial({ color: 0xff3b30 }));
+    alertM.position.set(0, 2.02, 0); alertM.visible = false; g.add(alertM);
     g.userData.legs = [legL, legR];
+    g.userData.flash = fl;
+    g.userData.alert = alertM;
     return g;
   }
 
@@ -281,6 +295,11 @@
     var a = rand(0, 6.283), r = rand(2, 13);
     var x = clamp(p.x + Math.cos(a) * r, -CFG.mapR + 4, CFG.mapR - 4);
     var z = clamp(p.z + Math.sin(a) * r, -CFG.mapR + 4, CFG.mapR - 4);
+    var guard = 0;
+    while (!freeSpot(x, z, 1) && guard++ < 60) {
+      x = clamp(p.x + Math.cos(rand(0, 6.283)) * rand(2, 13), -CFG.mapR + 4, CFG.mapR - 4);
+      z = clamp(p.z + Math.sin(rand(0, 6.283)) * rand(2, 13), -CFG.mapR + 4, CFG.mapR - 4);
+    }
     var m = makeBot(pick(BOT_COLORS));
     m.position.set(x, 0, z);
     scene.add(m);
@@ -346,7 +365,7 @@
     if (AC) return;
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
-      master = AC.createGain(); master.gain.value = 0.35; master.connect(AC.destination);
+      master = AC.createGain(); master.gain.value = 0.3; master.connect(AC.destination);
     } catch (e) { AC = null; }
   }
   function blip(freq, dur, type, vol, slide) {
@@ -369,7 +388,7 @@
     s.connect(f); f.connect(g); g.connect(master); s.start();
   }
   var SFX = {
-    shot: function (w) { blip(w === 'sniper' ? 180 : 240, 0.07, 'square', 0.1, 60); noise(0.07, 0.12, 2600); },
+    shot: function (w) { blip(w === 'sniper' ? 150 : w === 'smg' ? 280 : 240, 0.07, 'square', w === 'sniper' ? 0.14 : 0.1, 60); noise(0.07, w === 'sniper' ? 0.18 : 0.12, 2600); },
     hit: function () { blip(900, 0.05, 'triangle', 0.08, 1300); },
     kill: function () { blip(520, 0.09, 'triangle', 0.1, 880); },
     pickup: function () { blip(700, 0.08, 'sine', 0.1, 1200); },
@@ -510,6 +529,25 @@
     p.x = clamp(p.x, -CFG.mapR + 2, CFG.mapR - 2);
     p.z = clamp(p.z, -CFG.mapR + 2, CFG.mapR - 2);
   }
+  function freeSpot(x, z, rad) {
+    rad = rad || 0.9;
+    for (var i = 0; i < blockers.length; i++) {
+      var b = blockers[i];
+      if (Math.abs(x - b.x) < b.hw + rad && Math.abs(z - b.z) < b.hd + rad) return false;
+    }
+    return true;
+  }
+  function pushOut(p, rad) {
+    if (freeSpot(p.x, p.z, rad)) return;
+    for (var r = 1.2; r < 34; r += 1.2) {
+      for (var a = 0; a < 12; a++) {
+        var ang = a / 12 * 6.283;
+        var nx = clamp(p.x + Math.cos(ang) * r, -CFG.mapR + 4, CFG.mapR - 4);
+        var nz = clamp(p.z + Math.sin(ang) * r, -CFG.mapR + 4, CFG.mapR - 4);
+        if (freeSpot(nx, nz, rad)) { p.x = nx; p.z = nz; return; }
+      }
+    }
+  }
   function los(ax, az, bx, bz) {
     var dx = bx - ax, dz = bz - az;
     var len = Math.hypot(dx, dz);
@@ -637,7 +675,16 @@
       var d = b.pos.distanceTo(o.pos);
       if (d < bestD && los(b.pos.x, b.pos.z, o.pos.x, o.pos.z)) { bestD = d; bestT = o; }
     }
+    var prevTarget = b.target;
     b.target = bestT;
+    if (bestT && prevTarget !== bestT) { b.alert = 1.1; b.cd = Math.max(b.cd, 0.3); }
+    if (b.alert > 0) {
+      b.alert -= dt;
+      b.mesh.userData.alert.visible = true;
+      b.mesh.userData.alert.position.y = 2.0 + Math.sin(performance.now() / 110) * 0.07;
+    } else {
+      b.mesh.userData.alert.visible = false;
+    }
 
     var tx, tz;
     if (bestT) {
@@ -680,11 +727,13 @@
       var eyeB = new T.Vector3(b.pos.x, 1.5, b.pos.z);
       var tp = bestT === 'player' ? new T.Vector3(player.pos.x, 1.2, player.pos.z) : new T.Vector3(bestT.pos.x, 1.2, bestT.pos.z);
       tracer(eyeB, tp, 0xffa040);
-      blip(200, 0.05, 'square', 0.05, 90);
+      b.mesh.userData.flash.material.opacity = 0.95;
+      var dp2 = Math.hypot(b.pos.x - player.pos.x, b.pos.z - player.pos.z);
+      blip(200, 0.05, 'square', clamp(0.13 - dp2 * 0.0022, 0.008, 0.13), 90);
       var acc = clamp(1 - bestD / 46, 0.18, 0.8);
       if (Math.random() < acc) {
         if (bestT === 'player') hurtPlayer(rand(6, 13), b.pos.x, b.pos.z);
-        else hurtBot(bestT, rand(7, 15), false);
+        else hurtBot(bestT, rand(4, 9), false);
       }
     }
     // zone damage
@@ -738,7 +787,9 @@
     tracers.forEach(function (t) { scene.remove(t.line); });
     tracers.length = 0;
 
-    player.pos.set(rand(-40, 40), 0, rand(-40, 40));
+    var sx = rand(-46, 46), sz = rand(-46, 46), guard = 0;
+    while (!freeSpot(sx, sz, 2) && guard++ < 200) { sx = rand(-46, 46); sz = rand(-46, 46); }
+    player.pos.set(sx, 0, sz);
     player.y = CFG.dropY;
     player.hp = CFG.maxHp; player.armor = 0;
     player.weapon = W.pistol; player.mag = W.pistol.mag; player.res = W.pistol.res;
@@ -755,6 +806,13 @@
       for (var i = 0; i < n; i++) {
         var a = rand(0, 6.283), r = rand(1.5, 12);
         spawnLoot(pick(['rifle', 'smg', 'sniper', 'medkit', 'armor', 'ammo', 'ammo']), p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
+      }
+    });
+    interiors.forEach(function (b) {
+      var k = Math.random() < 0.45 ? 2 : 1;
+      for (var i = 0; i < k; i++) {
+        spawnLoot(pick(['rifle', 'smg', 'medkit', 'armor', 'ammo', 'sniper']),
+          b.x + rand(-b.w / 2, b.w / 2), b.z + rand(-b.d / 2, b.d / 2));
       }
     });
     for (var j = 0; j < 26; j++) {
@@ -880,6 +938,7 @@
       }
       if (player.y <= 1.7) {
         player.y = 1.7;
+        pushOut(player.pos, 1.1);
         G.state = 'play';
         SFX.land();
         banner('يلا بينا', 1200);
@@ -939,6 +998,14 @@
       it.box.position.y = 0.55 + Math.sin(it.t * 2.6) * 0.09;
     }
 
+    // bot muzzle flashes
+    for (var fi = 0; fi < bots.length; fi++) {
+      var fbo = bots[fi];
+      if (!fbo.alive) continue;
+      var fm = fbo.mesh.userData.flash.material;
+      if (fm.opacity > 0) fm.opacity = Math.max(0, fm.opacity - dt * 12);
+    }
+
     // tracers
     for (var ti = tracers.length - 1; ti >= 0; ti--) {
       var tr = tracers[ti];
@@ -952,6 +1019,17 @@
     if (flashT > 0) { flashT = Math.max(0, flashT - dt * 2.2); el.flash.style.opacity = flashT * 0.5; }
     if (vigT > 0) { vigT = Math.max(0, vigT - dt); el.vig.style.opacity = 0.35 + vigT * 0.5; }
     else el.vig.style.opacity = 0.28;
+
+    if (G.state === 'play') {
+      var moving = Math.abs(stick.x) + Math.abs(stick.y) + (keys['w'] || keys['a'] || keys['s'] || keys['d'] ? 1 : 0);
+      if (moving > 0.15) {
+        player.stepT = (player.stepT || 0) + dt;
+        if (player.stepT > 0.42) { player.stepT = 0; noise(0.05, 0.035, 700); }
+      } else player.stepT = 0;
+      var outZone = Math.hypot(player.pos.x - zone.cx, player.pos.z - zone.cz) > zone.r;
+      player.warnT = (player.warnT || 0) - dt;
+      if (outZone && player.warnT <= 0) { player.warnT = 1.6; blip(160, 0.28, 'sine', 0.07, 110); }
+    }
 
     updateHud();
     miniT += dt;
