@@ -760,9 +760,10 @@
       b.mesh.userData.flash.material.opacity = 0.95;
       var dp2 = Math.hypot(b.pos.x - player.pos.x, b.pos.z - player.pos.z);
       blip(200, 0.05, 'square', clamp(0.13 - dp2 * 0.0022, 0.008, 0.13), 90);
-      var acc = clamp(1 - bestD / 46, 0.18, 0.8);
+      var acc = clamp(1 - bestD / 50, 0.14, 0.55);
+      if (Math.abs(stick.x) + Math.abs(stick.y) > 0.25) acc *= 0.75;
       if (Math.random() < acc) {
-        if (bestT === 'player') hurtPlayer(rand(6, 13), b.pos.x, b.pos.z);
+        if (bestT === 'player') hurtPlayer(rand(5, 11), b.pos.x, b.pos.z);
         else hurtBot(bestT, rand(4, 9), false);
       }
     }
