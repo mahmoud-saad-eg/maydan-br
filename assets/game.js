@@ -65,68 +65,57 @@
   /* ------------------------------------------------------------------ world */
   var blockers = [];          // {x,z,hw,hd} for collision + line of sight
   var places = [];
-  var geoBox = new T.BoxGeometry(1, 1, 1);
-  var geoCyl = new T.CylinderGeometry(1, 1, 1, 10);
+  var interiors = [];
+  var STATIC = [];
+  var GEO = {
+    box: new T.BoxGeometry(1, 1, 1),
+    cyl: new T.CylinderGeometry(1, 1, 1, 8),
+    cone: new T.ConeGeometry(1, 1, 7),
+    ico: new T.IcosahedronGeometry(1, 0),
+    circle: new T.CircleGeometry(1, 18)
+  };
+  var geoBox = GEO.box, geoCyl = GEO.cyl;
   var geoSphere = new T.SphereGeometry(1, 8, 6);
-
   function mat(c, o) {
     var m = new T.MeshLambertMaterial({ color: c });
     if (o) Object.keys(o).forEach(function (k) { m[k] = o[k]; });
     return m;
   }
-
+  function add(g, c, x, y, z, sx, sy, sz, rx, ry) {
+    STATIC.push({ g: g, c: c, x: x, y: y, z: z, sx: sx, sy: sy, sz: sz, rx: rx || 0, ry: ry || 0 });
+  }
   function addBlock(x, z, w, h, d, color, ry) {
-    var m = new T.Mesh(geoBox, mat(color));
-    m.scale.set(w, h, d);
-    m.position.set(x, h / 2, z);
-    if (ry) m.rotation.y = ry;
-    scene.add(m);
+    add('box', color, x, h / 2, z, w, h, d, 0, ry || 0);
     if (h > 1.1) blockers.push({ x: x, z: z, hw: w / 2, hd: d / 2 });
-    return m;
   }
   function addRoof(x, z, w, d, color) {
-    var m = new T.Mesh(geoBox, mat(color));
-    m.scale.set(w, 0.25, d); m.position.set(x, 0.12, z);
-    scene.add(m); return m;
+    add('box', color, x, 0.12, z, w, 0.25, d);
   }
   function addTree(x, z, s) {
     s = s || rand(0.85, 1.5);
-    var tr = new T.Mesh(geoCyl, mat(0x4a3a2a));
-    tr.scale.set(0.22 * s, 2.2 * s, 0.22 * s); tr.position.set(x, 1.1 * s, z); scene.add(tr);
-    var lf = new T.Mesh(new T.ConeGeometry(1.5 * s, 3.6 * s, 7), mat(0x2f6b3a));
-    lf.position.set(x, 3.4 * s, z); scene.add(lf);
+    add('cyl', 0x4a3a2a, x, 1.1 * s, z, 0.22 * s, 2.2 * s, 0.22 * s);
+    add('cone', 0x2f6b3a, x, 3.4 * s, z, 1.5 * s, 3.6 * s, 1.5 * s);
     blockers.push({ x: x, z: z, hw: 0.5 * s, hd: 0.5 * s });
   }
   function addRock(x, z, s) {
     s = s || rand(0.8, 2);
-    var r = new T.Mesh(new T.IcosahedronGeometry(s, 0), mat(0x7d7f80));
-    r.position.set(x, s * 0.55, z); r.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); scene.add(r);
+    add('ico', 0x7d7f80, x, s * 0.55, z, s, s, s, rand(0, 3), rand(0, 3));
     blockers.push({ x: x, z: z, hw: s * 0.8, hd: s * 0.8 });
   }
 
   /* buildings: a simple square with a doorway gap on one side */
-  var interiors = [];
   function house(cx, cz, w, d, h, wallC, roofC) {
     interiors.push({ x: cx, z: cz, w: w - 1.8, d: d - 1.8 });
-    if (Math.random() < 0.7) {
-      var kx = cx + rand(-w * 0.24, w * 0.24), kz = cz + rand(-d * 0.24, d * 0.24);
-      addBlock(kx, kz, 1.1, 0.9, 1.1, 0x8a6f4a);
-    }
-    var t = 0.42;
     addRoof(cx, cz, w + 0.4, d + 0.4, roofC);
-    var sides = [
-      [cx, cz - d / 2, w, t], [cx, cz + d / 2, w, t],
-      [cx - w / 2, cz, t, d], [cx + w / 2, cz, t, d]
-    ];
-    sides.forEach(function (s, i) {
-      if (i === 0) {
-        var gap = w * 0.34;
-        addBlock(s[0] - (w - gap) / 4, s[1], (w - gap) / 2, h, t, wallC);
-        addBlock(s[0] + (w - gap) / 4, s[1], (w - gap) / 2, h, t, wallC);
-      } else {
-        addBlock(s[0], s[1], s[2], h, s[3], wallC);
-      }
-    });
+    var t = 0.42;
+    addBlock(cx - (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
+    addBlock(cx + (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
+    addBlock(cx, cz + d / 2, w, h, t, wallC);
+    addBlock(cx - w / 2, cz, t, h, d, wallC);
+    addBlock(cx + w / 2, cz, t, h, d, wallC);
+    if (Math.random() < 0.7) {
+      addBlock(cx + rand(-w * 0.24, w * 0.24), cz + rand(-d * 0.24, d * 0.24), 1.1, 0.9, 1.1, 0x8a6f4a);
+    }
   }
 
   var PLACES = [
@@ -142,8 +131,7 @@
   ];
 
   function buildPlace(p) {
-    var pad = new T.Mesh(new T.CircleGeometry(p.k === 'city' ? 15 : 11, 18), mat(p.k === 'hill' ? 0x8a8468 : 0x9a9276));
-    pad.rotation.x = -Math.PI / 2; pad.position.set(p.x, 0.02, p.z); scene.add(pad);
+    add('circle', p.k === 'hill' ? 0x8a8468 : 0x9a9276, p.x, 0.02, p.z, p.k === 'city' ? 15 : 11, p.k === 'city' ? 15 : 11, 1, -Math.PI / 2, 0);
     places.push(p);
     var i, a, r;
     if (p.k === 'city') {
@@ -156,11 +144,11 @@
       addBlock(p.x, p.z, 20, 7, 13, 0x8d9298);
       addBlock(p.x - 12, p.z + 4, 3, 16, 3, 0x7c8288);
       for (i = 0; i < 6; i++) addBlock(p.x + rand(-12, 12), p.z + rand(-9, 9), 1.4, rand(0.8, 1.4), 1.4, 0xb0a06a);
+      interiors.push({ x: p.x, z: p.z - 9, w: 8, d: 3 });
     } else if (p.k === 'farm') {
       for (i = 0; i < 3; i++) house(p.x + (i - 1) * 9, p.z + rand(-4, 4), 6, 6, 3.2, 0xa8865f, 0x7a5f43);
       for (i = 0; i < 14; i++) {
-        var bx = p.x + rand(-16, 16), bz = p.z + rand(-12, 12);
-        var h = new T.Mesh(geoBox, mat(0xc9b06b)); h.scale.set(1.6, 1.1, 1.6); h.position.set(bx, 0.55, bz); scene.add(h);
+        add('box', 0xc9b06b, p.x + rand(-16, 16), 0.55, p.z + rand(-12, 12), 1.6, 1.1, 1.6);
       }
     } else if (p.k === 'port') {
       for (i = 0; i < 4; i++) addBlock(p.x + rand(-12, 12), p.z + rand(-10, 10), rand(3, 5), rand(2, 3), rand(3, 5), pick([0xb04a3a, 0x3a6bb0, 0xc9a13a]));
@@ -185,6 +173,45 @@
     if (near) continue;
     if (Math.random() < 0.55) addTree(x, z); else addRock(x, z);
   }
+
+  /* merge every static prop into one mesh per shape+colour: a handful of draw calls instead of hundreds */
+  function flushStatic() {
+    var groups = {};
+    for (var i = 0; i < STATIC.length; i++) {
+      var m = STATIC[i];
+      var key = m.g + '|' + m.c;
+      if (!groups[key]) groups[key] = { g: m.g, c: m.c, list: [] };
+      groups[key].list.push(m);
+    }
+    var mtx = new T.Matrix4(), quat = new T.Quaternion(), eul = new T.Euler(), vec = new T.Vector3(), scl = new T.Vector3();
+    Object.keys(groups).forEach(function (key) {
+      var grp = groups[key], base = GEO[grp.g];
+      var pos = [], nor = [], uv = [];
+      for (var j = 0; j < grp.list.length; j++) {
+        var it = grp.list[j];
+        var g2 = base.clone().toNonIndexed();
+        eul.set(it.rx, it.ry, 0);
+        quat.setFromEuler(eul);
+        mtx.compose(vec.set(it.x, it.y, it.z), quat, scl.set(it.sx, it.sy, it.sz));
+        g2.applyMatrix4(mtx);
+        var pa = g2.attributes.position.array, na = g2.attributes.normal.array;
+        var ua = g2.attributes.uv ? g2.attributes.uv.array : null;
+        for (var k = 0; k < pa.length; k++) pos.push(pa[k]);
+        for (var k2 = 0; k2 < na.length; k2++) nor.push(na[k2]);
+        if (ua) for (var k3 = 0; k3 < ua.length; k3++) uv.push(ua[k3]);
+        g2.dispose();
+      }
+      var geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+      if (uv.length) geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      var mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ color: grp.c }));
+      mesh.matrixAutoUpdate = false;
+      scene.add(mesh);
+    });
+    STATIC.length = 0;
+  }
+  flushStatic();
 
   /* ------------------------------------------------------------------ zone */
   var zone = { cx: 0, cz: 0, r: CFG.mapR + 6, phase: 0, t: 0, state: 'wait', target: null };
