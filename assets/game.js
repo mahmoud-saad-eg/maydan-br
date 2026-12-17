@@ -1085,6 +1085,8 @@
     },
     play: play, hurt: hurtPlayer, perf: function () { return { fps: Math.round(fps) }; },
     tp: function (x, z) { player.pos.set(x, 0, z); },
+    look: function (yaw, pitch) { player.yaw = yaw; if (pitch != null) player.pitch = pitch; },
+    setHp: function (n) { player.hp = n; },
     nearestBot: function () {
       var best = null, bd = 1e9;
       for (var i = 0; i < bots.length; i++) {
