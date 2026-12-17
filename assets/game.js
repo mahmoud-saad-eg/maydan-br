@@ -678,12 +678,15 @@
     var prevTarget = b.target;
     b.target = bestT;
     if (bestT && prevTarget !== bestT) { b.alert = 1.1; b.cd = Math.max(b.cd, 0.3); }
-    if (b.alert > 0) {
-      b.alert -= dt;
-      b.mesh.userData.alert.visible = true;
-      b.mesh.userData.alert.position.y = 2.0 + Math.sin(performance.now() / 110) * 0.07;
+    if (b.alert > 0) b.alert -= dt;
+    var am = b.mesh.userData.alert;
+    if (b.target) {
+      am.visible = true;
+      var pulse = 1 + Math.max(0, b.alert) * 0.5;
+      am.scale.setScalar(pulse);
+      am.position.y = 2.0 + Math.sin(performance.now() / 110) * 0.07;
     } else {
-      b.mesh.userData.alert.visible = false;
+      am.visible = false;
     }
 
     var tx, tz;
