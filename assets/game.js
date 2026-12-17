@@ -113,6 +113,16 @@
     addBlock(cx, cz + d / 2, w, h, t, wallC);
     addBlock(cx - w / 2, cz, t, h, d, wallC);
     addBlock(cx + w / 2, cz, t, h, d, wallC);
+    // roofline trim so the silhouette reads as a building
+    add('box', 0x4c453c, cx, h - 0.08, cz - d / 2, w + 0.14, 0.26, t + 0.14);
+    add('box', 0x4c453c, cx, h - 0.08, cz + d / 2, w + 0.14, 0.26, t + 0.14);
+    add('box', 0x4c453c, cx - w / 2, h - 0.08, cz, t + 0.14, 0.26, d + 0.14);
+    add('box', 0x4c453c, cx + w / 2, h - 0.08, cz, t + 0.14, 0.26, d + 0.14);
+    // door frame around the gap
+    var gw = w * 0.34;
+    add('box', 0xd9cfb8, cx - gw / 2, h * 0.5, cz - d / 2, 0.24, h, t + 0.1);
+    add('box', 0xd9cfb8, cx + gw / 2, h * 0.5, cz - d / 2, 0.24, h, t + 0.1);
+    add('box', 0xd9cfb8, cx, h - 0.3, cz - d / 2, gw + 0.24, 0.32, t + 0.1);
     if (Math.random() < 0.7) {
       addBlock(cx + rand(-w * 0.24, w * 0.24), cz + rand(-d * 0.24, d * 0.24), 1.1, 0.9, 1.1, 0x8a6f4a);
     }
@@ -225,10 +235,10 @@
   ];
   var zoneWall = new T.Mesh(
     new T.CylinderGeometry(1, 1, 1, 64, 1, true),
-    new T.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.14, side: T.DoubleSide, depthWrite: false })
+    new T.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.26, side: T.DoubleSide, depthWrite: false })
   );
   zoneWall.position.y = 22; scene.add(zoneWall);
-  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false }));
+  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0x9ff4ff, transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false }));
   zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.y = 0.06; scene.add(zoneRing);
 
   function setZoneRadius(r) {
