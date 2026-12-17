@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ميدان ٢ — آخر واحد واقف</title>
+<meta name="description" content="ميدان ٢: باتل رويال على الموبايل. انزل على خريطة كبيرة، لمّ السلاح، والمنطقة بتقفل عليك.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffd166' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/game.css?v=1">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="topbar">
+      <div class="stat"><b id="killV">٠</b><i>قتلات</i></div>
+      <div class="wave" id="zoneV">المنطقة بتقفل</div>
+      <div class="stat left"><b id="aliveV">٢٥</b><i>فاضل</i></div>
+    </div>
+
+    <canvas class="minimap" id="mini" width="128" height="128"></canvas>
+
+    <div class="crosshair" id="cross"><span></span><span></span><i></i><i></i></div>
+    <div class="hitmark" id="hitmark">✕</div>
+
+    <div class="bottom">
+      <div class="hp">
+        <div class="hpbar"><i id="hpfill"></i></div>
+        <div class="hplabel"><span id="hpv">١٠٠</span> صحة <em id="armorV" hidden>· درع <span>٠</span></em></div>
+      </div>
+      <div class="ammo"><b id="ammoV">٣٠</b><span id="ammoSub">طلقة</span></div>
+    </div>
+
+    <div class="banner" id="banner"></div>
+    <div class="pickup" id="pickup"></div>
+    <div class="vignette" id="vig"></div>
+    <div class="flash" id="flash"></div>
+
+    <button class="firebtn" id="fireBtn" aria-label="اطلق">اطلق</button>
+    <div class="stick" id="stick"><i id="stickKnob"></i></div>
+
+    <div class="perf" id="perf"></div>
+  </div>
+
+  <div class="rotate" id="rotate" hidden>
+    <div class="rot-icon">▭</div>
+    <b>لف الموبايل بالعرض</b>
+    <span>اللعبة معمولة بالعرض</span>
+  </div>
+
+  <div class="overlay" id="ovStart">
+    <div class="panel">
+      <div class="kicker">ميدان ٢</div>
+      <h1>آخر واحد واقف</h1>
+      <p class="sub">٢٥ واحد على الخريطة، واحد بس هو اللي يفضل. انزل، لمّ سلاح، وخلّي المنطقة تقفل عليهم مش عليك.</p>
+      <div class="how">
+        <div><b>الشمال</b><span>حرّك</span></div>
+        <div><b>اليمين</b><span>لف وشوف</span></div>
+        <div><b>اطلق</b><span>وبتلقط اللي تحت رجلك لوحده</span></div>
+      </div>
+      <button class="primary" id="playBtn">انزل</button>
+      <p class="fine">صوت اللعبة يشتغل بعد ما تدوس انزل · اللعبة بالعرض.<br>برة الدايرة الحمرا بتخسر صحة، فخليك جوه.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="panel">
+      <div class="kicker" id="endKicker">خلصت</div>
+      <h1 id="endTitle">مت</h1>
+      <div class="delta" id="endScore">٠</div>
+      <p class="sub" id="endSub"></p>
+      <button class="primary" id="againBtn">العب تاني</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js?v=2"></script>
+<script src="assets/game.js?v=1"></script>
+</body>
+</html>
