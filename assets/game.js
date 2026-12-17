@@ -1082,6 +1082,24 @@
     },
     play: play, hurt: hurtPlayer, perf: function () { return { fps: Math.round(fps) }; },
     tp: function (x, z) { player.pos.set(x, 0, z); },
+    nearestBot: function () {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < bots.length; i++) {
+        var b = bots[i]; if (!b.alive) continue;
+        var d = Math.hypot(b.pos.x - player.pos.x, b.pos.z - player.pos.z);
+        if (d < bd) { bd = d; best = b; }
+      }
+      return best ? { x: +best.pos.x.toFixed(1), z: +best.pos.z.toFixed(1), d: +bd.toFixed(1), alert: +(best.alert || 0).toFixed(2) } : null;
+    },
+    nearestLoot: function () {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < loot.length; i++) {
+        var l = loot[i];
+        var d = Math.hypot(l.pos.x - player.pos.x, l.pos.z - player.pos.z);
+        if (d < bd) { bd = d; best = l; }
+      }
+      return best ? { x: +best.pos.x.toFixed(1), z: +best.pos.z.toFixed(1), kind: best.kind, d: +bd.toFixed(1) } : null;
+    },
     zoneTo: function (r) { setZoneRadius(r); }
   };
   if (location.search.indexOf('perf=1') >= 0) {
