@@ -252,19 +252,31 @@
     { r: 7, wait: 10, shrink: 14, dmg: 11 },
     { r: 2.5, wait: 8, shrink: 12, dmg: 16 }
   ];
+  function zoneTex() {
+    var c = document.createElement('canvas'); c.width = 16; c.height = 128;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 128, 0, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+    grad.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+    grad.addColorStop(1, 'rgba(255,255,255,0.02)');
+    g.fillStyle = grad; g.fillRect(0, 0, 16, 128);
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    for (var y = 0; y < 128; y += 10) g.fillRect(0, y, 16, 1.5);
+    return new T.CanvasTexture(c);
+  }
   var zoneWall = new T.Mesh(
     new T.CylinderGeometry(1, 1, 1, 64, 1, true),
-    new T.MeshBasicMaterial({ color: 0xff4fa3, transparent: true, opacity: 0.26, side: T.DoubleSide, depthWrite: false })
+    new T.MeshBasicMaterial({ color: 0xff4fa3, map: zoneTex(), transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false })
   );
-  zoneWall.position.y = 12; scene.add(zoneWall);
+  zoneWall.position.y = 7; scene.add(zoneWall);
   var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0xff7fc0, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
   zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.y = 0.06; scene.add(zoneRing);
 
   function setZoneRadius(r) {
     zone.r = r;
-    zoneWall.scale.set(r, 24, r);
+    zoneWall.scale.set(r, 14, r);
     zoneRing.scale.set(r, r, 1);
-    zoneWall.position.set(zone.cx, 12, zone.cz);
+    zoneWall.position.set(zone.cx, 7, zone.cz);
     zoneRing.position.set(zone.cx, 0.06, zone.cz);
   }
   setZoneRadius(zone.r);
