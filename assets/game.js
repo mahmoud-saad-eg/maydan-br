@@ -150,10 +150,10 @@
     add('box', 0x8a8574, (x1 + x2) / 2, 0.045, (z1 + z2) / 2, len, 0.03, 0.45, 0, ang);
   }
   function addHills() {
-    for (var i = 0; i < 46; i++) {
-      var a = i / 46 * 6.283 + rand(-0.05, 0.05);
-      var r = rand(96, 138), h = rand(10, 26);
-      add('cone', pick([0x6d7a6a, 0x76806f, 0x5f6b60]), Math.cos(a) * r, h * 0.45, Math.sin(a) * r, h * 0.95, h, h * 0.95);
+    for (var i = 0; i < 64; i++) {
+      var a = i / 64 * 6.283 + rand(-0.04, 0.04);
+      var r = rand(108, 168), h = rand(6, 15);
+      add('cone', pick([0x63735f, 0x6d7a6a, 0x59685a]), Math.cos(a) * r, h * 0.4, Math.sin(a) * r, h * 2.2, h, h * 2.2);
     }
   }
 
