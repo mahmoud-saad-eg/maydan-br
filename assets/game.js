@@ -26,7 +26,7 @@
   renderer.setClearColor(0x9fc6e8, 1);
   var scene = new T.Scene();
   scene.background = new T.Color(0xa8cbe6);
-  scene.fog = new T.Fog(0xa8cbe6, 60, 190);
+  scene.fog = new T.Fog(0xa8cbe6, 70, 165);
   var camera = new T.PerspectiveCamera(68, 1, 0.1, 400);
   camera.position.set(0, 1.65, 0);
 
@@ -51,7 +51,7 @@
   scene.add(sun);
 
   /* ------------------------------------------------------------------ ground */
-  function groundTex() {
+  function groundTex(rep) {
     var c = document.createElement('canvas'); c.width = c.height = 256;
     var g = c.getContext('2d');
     g.fillStyle = '#5f7a4b'; g.fillRect(0, 0, 256, 256);
@@ -66,12 +66,13 @@
       g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 10 + Math.random() * 26, 0, 6.3); g.fill();
     }
     var t = new T.CanvasTexture(c);
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 9);
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep || 9, rep || 9);
     return t;
   }
+  var gSize = CFG.mapR * 2 + 340;
   var ground = new T.Mesh(
-    new T.PlaneGeometry(CFG.mapR * 2 + 40, CFG.mapR * 2 + 40),
-    new T.MeshLambertMaterial({ map: groundTex() })
+    new T.PlaneGeometry(gSize, gSize),
+    new T.MeshLambertMaterial({ map: groundTex(Math.round(gSize / 21)) })
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
