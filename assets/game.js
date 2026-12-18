@@ -387,7 +387,34 @@
   }
   // loot around places + a few in the open
   function spawnAllLoot() {
-    spawnAllLoot();
+    // never drop loot inside a crate, wall or rock
+    function put(kind, x, z) {
+      var sp = { x: x, z: z };
+      for (var t = 0; t < 12; t++) {
+        if (freeSpot(sp.x, sp.z, 0.8)) break;
+        sp.x = x + rand(-2.2, 2.2); sp.z = z + rand(-2.2, 2.2);
+      }
+      if (!freeSpot(sp.x, sp.z, 0.8)) pushOut(sp, 0.8);
+      spawnLoot(kind, sp.x, sp.z);
+    }
+    places.forEach(function (pl) {
+      var n = pl.k === 'city' ? 8 : 5;
+      for (var i = 0; i < n; i++) {
+        var a = rand(0, 6.283), r = rand(1.5, 12);
+        put(pick(['rifle', 'smg', 'sniper', 'medkit', 'armor', 'ammo', 'ammo']), pl.x + Math.cos(a) * r, pl.z + Math.sin(a) * r);
+      }
+    });
+    interiors.forEach(function (b) {
+      var k = Math.random() < 0.45 ? 2 : 1;
+      for (var i = 0; i < k; i++) {
+        put(pick(['rifle', 'smg', 'medkit', 'armor', 'ammo', 'sniper']),
+          b.x + rand(-b.w / 2, b.w / 2), b.z + rand(-b.d / 2, b.d / 2));
+      }
+    });
+    for (var j = 0; j < 26; j++) {
+      var la = rand(0, 6.283), lr = rand(10, CFG.mapR - 6);
+      put(pick(['medkit', 'ammo', 'armor', 'smg']), Math.cos(la) * lr, Math.sin(la) * lr);
+    }
   }
   spawnAllLoot();
 
@@ -849,24 +876,7 @@
 
     for (var i = 0; i < CFG.bots; i++) spawnBot(i);
     G.botsAlive = CFG.bots;
-    places.forEach(function (p) {
-      var n = p.k === 'city' ? 8 : 5;
-      for (var i = 0; i < n; i++) {
-        var a = rand(0, 6.283), r = rand(1.5, 12);
-        spawnLoot(pick(['rifle', 'smg', 'sniper', 'medkit', 'armor', 'ammo', 'ammo']), p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
-      }
-    });
-    interiors.forEach(function (b) {
-      var k = Math.random() < 0.45 ? 2 : 1;
-      for (var i = 0; i < k; i++) {
-        spawnLoot(pick(['rifle', 'smg', 'medkit', 'armor', 'ammo', 'sniper']),
-          b.x + rand(-b.w / 2, b.w / 2), b.z + rand(-b.d / 2, b.d / 2));
-      }
-    });
-    for (var j = 0; j < 26; j++) {
-      var la = rand(0, 6.283), lr = rand(10, CFG.mapR - 6);
-      spawnLoot(pick(['medkit', 'ammo', 'armor', 'smg']), Math.cos(la) * lr, Math.sin(la) * lr);
-    }
+    spawnAllLoot();
     G.state = 'drop';
     el.ovStart.hidden = true;
     el.ovEnd.hidden = true;
