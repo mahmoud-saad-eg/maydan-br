@@ -295,12 +295,12 @@
   (function () {
     var canopy = new T.Mesh(new T.ConeGeometry(2.4, 1.4, 14, 1, true),
       new T.MeshLambertMaterial({ color: 0xff8a3d, side: T.DoubleSide }));
-    canopy.position.y = 3.5; chute.add(canopy);
+    canopy.position.y = 6.2; chute.add(canopy);
     for (var i = 0; i < 4; i++) {
       var cord = new T.Mesh(geoBox, mat(0x33383f));
-      cord.scale.set(0.05, 3.0, 0.05);
+      cord.scale.set(0.06, 3.2, 0.06);
       var a = i / 4 * 6.283;
-      cord.position.set(Math.cos(a) * 0.95, 1.9, Math.sin(a) * 0.95);
+      cord.position.set(Math.cos(a) * 1.5, 4.4, Math.sin(a) * 1.5);
       chute.add(cord);
     }
     chute.visible = false; scene.add(chute);
