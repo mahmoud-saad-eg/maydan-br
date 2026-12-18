@@ -122,6 +122,41 @@
     blockers.push({ x: x, z: z, hw: s * 0.8, hd: s * 0.8 });
   }
 
+  function addTuft(x, z) {
+    var s = rand(0.6, 1.3);
+    add('box', pick([0x3f6b33, 0x4a7a3a, 0x5b7f42]), x, 0.2 * s, z, 0.1 * s, 0.4 * s, 0.1 * s, 0, rand(0, 3));
+  }
+  function addBush(x, z, sz) {
+    sz = sz || rand(0.7, 1.6);
+    add('ico', pick([0x2f5c33, 0x376a3a, 0x2a5230]), x, sz * 0.45, z, sz, sz * 0.75, sz, rand(0, 3), rand(0, 3));
+  }
+  function addFence(x, z, len, ry) {
+    add('box', 0x8a7455, x, 0.5, z, len, 0.09, 0.07, 0, ry);
+    add('box', 0x8a7455, x, 0.9, z, len, 0.09, 0.07, 0, ry);
+    for (var i = -len / 2; i <= len / 2; i += 1.7) {
+      add('box', 0x7a6448, x + Math.cos(ry) * i, 0.48, z - Math.sin(ry) * i, 0.11, 0.96, 0.11);
+    }
+  }
+  function addCar(x, z, ry, c) {
+    add('box', c, x, 0.55, z, 3.6, 0.62, 1.7, 0, ry);
+    add('box', 0x2b3138, x - Math.sin(ry) * 0.1, 1.0, z - Math.cos(ry) * 0.1, 1.9, 0.5, 1.5, 0, ry);
+    add('box', 0x15181c, x + Math.cos(ry) * 1.2, 0.28, z - Math.sin(ry) * 1.2, 0.5, 0.56, 1.8, 0, ry);
+    add('box', 0x15181c, x - Math.cos(ry) * 1.2, 0.28, z + Math.sin(ry) * 1.2, 0.5, 0.56, 1.8, 0, ry);
+    blockers.push({ x: x, z: z, hw: 1.8, hd: 1.1 });
+  }
+  function addRoad(x1, z1, x2, z2) {
+    var dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(-dz, dx);
+    add('box', 0x6f6a5c, (x1 + x2) / 2, 0.025, (z1 + z2) / 2, len, 0.04, 4.4, 0, ang);
+    add('box', 0x8a8574, (x1 + x2) / 2, 0.045, (z1 + z2) / 2, len, 0.03, 0.45, 0, ang);
+  }
+  function addHills() {
+    for (var i = 0; i < 46; i++) {
+      var a = i / 46 * 6.283 + rand(-0.05, 0.05);
+      var r = rand(96, 138), h = rand(10, 26);
+      add('cone', pick([0x6d7a6a, 0x76806f, 0x5f6b60]), Math.cos(a) * r, h * 0.45, Math.sin(a) * r, h * 0.95, h, h * 0.95);
+    }
+  }
+
   /* buildings: a simple square with a doorway gap on one side */
   function house(cx, cz, w, d, h, wallC, roofC) {
     interiors.push({ x: cx, z: cz, w: w - 1.8, d: d - 1.8 });
@@ -142,8 +177,37 @@
     add('box', 0xd9cfb8, cx - gw / 2, h * 0.5, cz - d / 2, 0.24, h, t + 0.1);
     add('box', 0xd9cfb8, cx + gw / 2, h * 0.5, cz - d / 2, 0.24, h, t + 0.1);
     add('box', 0xd9cfb8, cx, h - 0.3, cz - d / 2, gw + 0.24, 0.32, t + 0.1);
-    if (Math.random() < 0.7) {
-      addBlock(cx + rand(-w * 0.24, w * 0.24), cz + rand(-d * 0.24, d * 0.24), 1.1, 0.9, 1.1, 0x8a6f4a);
+    // window openings on the long walls
+    add('box', 0x2b3138, cx - w / 2 - 0.02, h * 0.62, cz - d * 0.18, 0.06, 0.95, 1.1);
+    add('box', 0x2b3138, cx + w / 2 + 0.02, h * 0.62, cz + d * 0.18, 0.06, 0.95, 1.1);
+    add('box', 0xd9cfb8, cx - w / 2 - 0.05, h * 0.62 + 0.55, cz - d * 0.18, 0.1, 0.12, 1.25);
+    add('box', 0xd9cfb8, cx + w / 2 + 0.05, h * 0.62 + 0.55, cz + d * 0.18, 0.1, 0.12, 1.25);
+
+    // inside: a partition with a doorway, and things on the floor
+    if (w > 5.6 && d > 5.6) {
+      var pw = 0.28;
+      addBlock(cx + (Math.random() < 0.5 ? -1 : 1) * w * 0.16, cz + d * 0.2, pw, h * 0.88, d * 0.36, 0xb6a992);
+      addBlock(cx + (Math.random() < 0.5 ? -1 : 1) * w * 0.16, cz - d * 0.3, pw, h * 0.88, d * 0.24, 0xb6a992);
+    }
+    // rug
+    add('box', 0x7d5a4a, cx, 0.03, cz, Math.min(2.4, w * 0.45), 0.02, Math.min(1.8, d * 0.35));
+    // table with legs
+    var tx = cx + rand(-w * 0.18, w * 0.18), tz = cz + rand(-d * 0.18, d * 0.18);
+    add('box', 0x9c7b52, tx, 0.74, tz, 1.5, 0.1, 0.95);
+    add('box', 0x6b5335, tx - 0.62, 0.37, tz - 0.36, 0.1, 0.74, 0.1);
+    add('box', 0x6b5335, tx + 0.62, 0.37, tz - 0.36, 0.1, 0.74, 0.1);
+    add('box', 0x6b5335, tx - 0.62, 0.37, tz + 0.36, 0.1, 0.74, 0.1);
+    add('box', 0x6b5335, tx + 0.62, 0.37, tz + 0.36, 0.1, 0.74, 0.1);
+    // bed with a pillow
+    var bx = cx - w * 0.24, bz = cz + d * 0.22;
+    add('box', 0x3f4650, bx, 0.26, bz, 1.15, 0.3, 2.0);
+    add('box', 0xe6dfd0, bx, 0.44, bz - 0.72, 1.0, 0.14, 0.42);
+    // shelf
+    add('box', 0x7a5f43, cx + w * 0.26, 0.9, cz - d * 0.24, 1.4, 1.8, 0.36);
+    add('box', 0x5f4a34, cx + w * 0.26, 1.42, cz - d * 0.24, 1.44, 0.08, 0.4);
+    // crate or two for cover
+    if (Math.random() < 0.8) {
+      addBlock(cx + rand(-w * 0.22, w * 0.22), cz + rand(-d * 0.22, d * 0.22), 1.1, 0.9, 1.1, 0x8a6f4a);
     }
   }
 
@@ -190,6 +254,31 @@
     }
   }
   PLACES.forEach(buildPlace);
+
+  // roads between a few places, fences round the farm, a couple of wrecked cars
+  addRoad(-34, -30, 12, 6);
+  addRoad(12, 6, 44, 34);
+  addRoad(-6, -52, -34, -30);
+  addRoad(34, -34, 40, -2);
+  addRoad(-50, -2, -38, 30);
+  for (var fi = 0; fi < 5; fi++) addFence(-38 + (fi - 2) * 4.2, 40, 4.0, 0);
+  addFence(-46, 30, 8, Math.PI / 2);
+  addCar(-22, -14, 0.4, 0x8a4a3a);
+  addCar(20, 20, 1.1, 0x3f5566);
+  addCar(-4, -36, 2.2, 0x5a5f52);
+  addHills();
+
+  // ground detail so the map does not read as empty grass
+  for (var gi = 0; gi < 520; gi++) {
+    var ga = rand(0, 6.283), gr = rand(6, CFG.mapR - 3);
+    var gx = Math.cos(ga) * gr, gz = Math.sin(ga) * gr;
+    var gNear = false;
+    for (var gpi = 0; gpi < places.length; gpi++) {
+      if (Math.hypot(gx - places[gpi].x, gz - places[gpi].z) < 9) { gNear = true; break; }
+    }
+    if (gNear) continue;
+    if (Math.random() < 0.72) addTuft(gx, gz); else addBush(gx, gz);
+  }
 
   // scattered cover between places
   for (var i = 0; i < 90; i++) {
@@ -370,29 +459,62 @@
   var BOT_NAMES = ['سيف', 'كريم', 'يوسف', 'مصطفى', 'زياد', 'حمزة', 'عمر', 'ادهم', 'فارس', 'بلال', 'رامي', 'شادي', 'نور', 'طه', 'حسن', 'علي', 'مروان', 'خالد', 'طارق', 'سمير', 'جابر', 'وليد', 'نبيل', 'عماد'];
   var BOT_COLORS = [0x3b6ea5, 0x7a4b8c, 0x2f7d6b, 0x9a5a3a, 0x5a5f6b, 0x8c6b2f];
 
+  var SKINS = [0xd8b48c, 0xc79a6b, 0xa97c50, 0x8a5f3c];
+  var PANTS = [0x33383f, 0x2c3138, 0x4a4438, 0x39404a];
+  var HELMETS = [0x3d4650, 0x5a5340, 0x33402f];
   function makeBot(c) {
     var g = new T.Group();
-    var body = new T.Mesh(geoBox, mat(c));
-    body.scale.set(0.62, 1.0, 0.4); body.position.y = 0.95; g.add(body);
-    var head = new T.Mesh(geoBox, mat(0xd8b48c));
-    head.scale.set(0.34, 0.34, 0.34); head.position.y = 1.66; g.add(head);
+    var skin = pick(SKINS), pants = pick(PANTS);
+
+    var hips = new T.Mesh(geoBox, mat(pants));
+    hips.scale.set(0.5, 0.26, 0.3); hips.position.y = 0.9; g.add(hips);
+    var chest = new T.Mesh(geoBox, mat(c));
+    chest.scale.set(0.58, 0.56, 0.34); chest.position.y = 1.26; g.add(chest);
+    var vest = new T.Mesh(geoBox, mat(0x2b3138));
+    vest.scale.set(0.62, 0.38, 0.4); vest.position.y = 1.3; g.add(vest);
+    var neck = new T.Mesh(geoBox, mat(skin));
+    neck.scale.set(0.15, 0.1, 0.15); neck.position.y = 1.58; g.add(neck);
+    var head = new T.Mesh(geoBox, mat(skin));
+    head.scale.set(0.29, 0.3, 0.29); head.position.y = 1.75; g.add(head);
+    var helm = null;
+    if (Math.random() < 0.65) {
+      helm = new T.Mesh(geoSphere, mat(pick(HELMETS)));
+      helm.scale.set(0.2, 0.15, 0.2); helm.position.y = 1.87; g.add(helm);
+    }
     var pack = new T.Mesh(geoBox, mat(0x2b2f36));
-    pack.scale.set(0.44, 0.5, 0.22); pack.position.set(0, 1.02, 0.26); g.add(pack);
-    var legL = new T.Mesh(geoBox, mat(0x33383f)); legL.scale.set(0.2, 0.78, 0.22); legL.position.set(-0.16, 0.4, 0); g.add(legL);
-    var legR = legL.clone(); legR.position.x = 0.16; g.add(legR);
-    var armL = new T.Mesh(geoBox, mat(c)); armL.scale.set(0.16, 0.6, 0.16); armL.position.set(-0.36, 1.06, -0.06); g.add(armL);
-    var armR = armL.clone(); armR.position.x = 0.36; g.add(armR);
-    var rg = new T.Mesh(geoBox, mat(0x1d2229)); rg.scale.set(0.09, 0.09, 0.6); rg.position.set(0.36, 1.06, -0.4); g.add(rg);
+    pack.scale.set(0.42, 0.46, 0.22); pack.position.set(0, 1.28, 0.26); g.add(pack);
+
+    function leg(sx) {
+      var pivot = new T.Group(); pivot.position.set(sx, 0.82, 0);
+      var thigh = new T.Mesh(geoBox, mat(pants)); thigh.scale.set(0.19, 0.44, 0.22); thigh.position.y = -0.22; pivot.add(thigh);
+      var shin = new T.Mesh(geoBox, mat(pants)); shin.scale.set(0.17, 0.4, 0.2); shin.position.y = -0.62; pivot.add(shin);
+      var boot = new T.Mesh(geoBox, mat(0x1d2229)); boot.scale.set(0.19, 0.13, 0.28); boot.position.set(0, -0.84, -0.03); pivot.add(boot);
+      g.add(pivot); return pivot;
+    }
+    function arm(sx) {
+      var pivot = new T.Group(); pivot.position.set(sx, 1.46, 0);
+      var up = new T.Mesh(geoBox, mat(c)); up.scale.set(0.15, 0.34, 0.16); up.position.y = -0.16; pivot.add(up);
+      var fore = new T.Mesh(geoBox, mat(skin)); fore.scale.set(0.14, 0.3, 0.15); fore.position.y = -0.46; pivot.add(fore);
+      g.add(pivot); return pivot;
+    }
+    var legL = leg(-0.14), legR = leg(0.14);
+    var armL = arm(-0.34), armR = arm(0.34);
+    var rg = new T.Mesh(geoBox, mat(0x1d2229));
+    rg.scale.set(0.08, 0.08, 0.62); rg.position.set(0.2, 1.12, -0.34); g.add(rg);
+
     var fl = new T.Mesh(new T.PlaneGeometry(0.55, 0.55), new T.MeshBasicMaterial({
       color: 0xffd08a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false
     }));
-    fl.position.set(0.36, 1.06, -0.74); g.add(fl);
+    fl.position.set(0.2, 1.12, -0.68); g.add(fl);
     var alertM = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), new T.MeshBasicMaterial({ color: 0xff3b30 }));
-    alertM.position.set(0, 2.02, 0); alertM.visible = false; g.add(alertM);
+    alertM.position.set(0, 2.05, 0); alertM.visible = false; g.add(alertM);
+
     g.userData.legs = [legL, legR];
-    g.userData.small = [pack, armL, armR, rg];
+    g.userData.arms = [armL, armR];
     g.userData.flash = fl;
     g.userData.alert = alertM;
+    g.userData.small = [pack, armL, armR, rg, helm].filter(Boolean);
+    g.scale.setScalar(rand(0.94, 1.07));
     return g;
   }
 
@@ -429,13 +551,55 @@
     { k: 'armor', c: 0x7ea6ff, t: 'درع' },
     { k: 'ammo', c: 0xd9c48a, t: 'ذخيرة' }
   ];
+  var LM = {
+    dark: new T.MeshLambertMaterial({ color: 0x23282f }),
+    metal: new T.MeshLambertMaterial({ color: 0x8f9aa6 }),
+    wood: new T.MeshLambertMaterial({ color: 0x6b5335 }),
+    white: new T.MeshLambertMaterial({ color: 0xf1efe8 }),
+    red: new T.MeshLambertMaterial({ color: 0xd8443a }),
+    brass: new T.MeshLambertMaterial({ color: 0xc9a13a })
+  };
+  function lootParts(kind, c) {
+    var g = new T.Group();
+    var own = new T.MeshLambertMaterial({ color: c });
+    function part(m, sx, sy, sz, x, y, z) {
+      var o = new T.Mesh(geoBox, m);
+      o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o;
+    }
+    if (kind === 'rifle' || kind === 'smg' || kind === 'sniper') {
+      var len = kind === 'sniper' ? 0.95 : kind === 'rifle' ? 0.74 : 0.52;
+      part(LM.dark, 0.07, 0.07, len, 0, 0.02, 0);                 // barrel
+      part(own, 0.1, 0.14, len * 0.32, 0, -0.01, len * 0.16);     // receiver
+      part(LM.dark, 0.07, 0.19, 0.1, 0, -0.14, len * 0.1);        // magazine
+      part(LM.dark, 0.06, 0.11, 0.09, 0, -0.1, len * 0.32);       // grip
+      part(LM.dark, 0.08, 0.1, 0.22, 0, -0.02, len * 0.44);       // stock
+      if (kind !== 'smg') part(LM.metal, 0.05, 0.05, kind === 'sniper' ? 0.32 : 0.15, 0, 0.1, 0.02);
+    } else if (kind === 'medkit') {
+      part(LM.white, 0.4, 0.26, 0.28, 0, 0, 0);
+      part(LM.red, 0.09, 0.2, 0.3, 0, 0, 0);
+      part(LM.red, 0.24, 0.09, 0.3, 0, 0, 0);
+    } else if (kind === 'armor') {
+      part(own, 0.36, 0.34, 0.15, 0, 0, 0);
+      part(own, 0.15, 0.11, 0.17, -0.2, 0.15, 0);
+      part(own, 0.15, 0.11, 0.17, 0.2, 0.15, 0);
+      part(LM.dark, 0.3, 0.06, 0.16, 0, -0.14, 0);
+    } else {
+      part(LM.wood, 0.36, 0.22, 0.26, 0, 0, 0);
+      part(LM.dark, 0.38, 0.05, 0.28, 0, 0.12, 0);
+      part(LM.brass, 0.08, 0.07, 0.03, 0, 0.02, 0.14);
+    }
+    return g;
+  }
   function spawnLoot(kind, x, z) {
     var d = LOOT_DEF.filter(function (l) { return l.k === kind; })[0];
     var g = new T.Group();
-    var box = new T.Mesh(geoBox, new T.MeshBasicMaterial({ color: d.c }));
-    box.scale.set(0.36, 0.36, 0.36); box.position.y = 0.55; g.add(box);
-    var glow = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.3, blending: T.AdditiveBlending, depthWrite: false }));
-    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.05; g.add(glow);
+    var box = lootParts(kind, d.c);
+    box.position.y = 0.52;
+    box.rotation.x = kind === 'medkit' || kind === 'armor' || kind === 'ammo' ? 0 : 0.12;
+    box.scale.setScalar(0.95);
+    g.add(box);
+    var glow = new T.Mesh(new T.PlaneGeometry(1.4, 1.4), new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.26, blending: T.AdditiveBlending, depthWrite: false }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.04; g.add(glow);
     g.position.set(x, 0, z);
     scene.add(g);
     loot.push({ kind: kind, def: d, mesh: g, box: box, pos: new T.Vector3(x, 0, z), t: 0 });
@@ -936,9 +1100,11 @@
     if (spd) {
       moveEnt(b.pos, (dx / dd) * spd * dt, (dzz / dd) * spd * dt);
       b.mesh.position.set(b.pos.x, 0, b.pos.z);
-      var sw = Math.sin(performance.now() / 160 + b.phase) * 0.4;
+      var sw = Math.sin(performance.now() / 160 + b.phase) * 0.45;
       b.mesh.userData.legs[0].rotation.x = sw;
       b.mesh.userData.legs[1].rotation.x = -sw;
+      var ar = b.mesh.userData.arms;
+      if (ar) { ar[0].rotation.x = -sw * 0.7; ar[1].rotation.x = sw * 0.7; }
     }
 
     // shoot
