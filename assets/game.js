@@ -1319,7 +1319,7 @@
     }
   }
   function startReload(fast) {
-    if (player.reloadEnd > performance.now() / 1000) return;
+    if (player.reloadEnd) return;
     if (player.res <= 0) return;
     if (player.mag >= player.weapon.mag) return;
     var rt = player.weapon.reload || 1.15;
@@ -1783,8 +1783,9 @@
         player.bob += dt * 9;
       }
       if (firing) shoot();
-      if (player.mag <= 0 && player.res > 0 && player.reloadEnd < performance.now() / 1000) startReload(true);
-      if (player.reloadEnd && performance.now() / 1000 >= player.reloadEnd) { finishReload(); player.reloadEnd = 0; }
+      var nowS = performance.now() / 1000;
+      if (player.reloadEnd && nowS >= player.reloadEnd) { finishReload(); player.reloadEnd = 0; }
+      if (player.mag <= 0 && player.res > 0 && !player.reloadEnd) startReload(true);
       zoneStep(dt);
       for (var i = 0; i < bots.length; i++) botThink(bots[i], dt);
       // loot pickup
