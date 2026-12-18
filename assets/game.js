@@ -1139,6 +1139,7 @@
       var tp = bestT === 'player' ? new T.Vector3(player.pos.x, 1.2, player.pos.z) : new T.Vector3(bestT.pos.x, 1.2, bestT.pos.z);
       tracer(eyeB, tp, 0xffa040);
       b.mesh.userData.flash.material.opacity = 0.95;
+      b.mesh.userData.flash.visible = true;
       var dp2 = Math.hypot(b.pos.x - player.pos.x, b.pos.z - player.pos.z);
       blip(200, 0.05, 'square', clamp(0.13 - dp2 * 0.0022, 0.008, 0.13), 90);
       var acc = clamp(1 - bestD / 50, 0.14, 0.55);
@@ -1479,7 +1480,7 @@
       var vd = Math.hypot(vbo.pos.x - player.pos.x, vbo.pos.z - player.pos.z);
       vbo.mesh.visible = vd < 65;
       if (!vbo.mesh.visible) continue;
-      var fine = vd < 26;
+      var fine = vd < 15;
       var sm = vbo.mesh.userData.small;
       for (var si = 0; si < sm.length; si++) sm[si].visible = fine;
     }
@@ -1489,7 +1490,10 @@
       var fbo = bots[fi];
       if (!fbo.alive) continue;
       var fm = fbo.mesh.userData.flash.material;
-      if (fm.opacity > 0) fm.opacity = Math.max(0, fm.opacity - dt * 12);
+      if (fm.opacity > 0) {
+        fm.opacity = Math.max(0, fm.opacity - dt * 12);
+        if (fm.opacity === 0) fbo.mesh.userData.flash.visible = false;
+      }
     }
 
     // tracers
