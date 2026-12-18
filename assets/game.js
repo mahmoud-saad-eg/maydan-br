@@ -525,6 +525,7 @@
     banner: document.getElementById('banner'), pickup: document.getElementById('pickup'),
     hitmark: document.getElementById('hitmark'), vig: document.getElementById('vig'),
     flash: document.getElementById('flash'), fireBtn: document.getElementById('fireBtn'),
+    scopeBtn: document.getElementById('scopeBtn'),
     stick: document.getElementById('stick'), stickKnob: document.getElementById('stickKnob'),
     perf: document.getElementById('perf'), mini: document.getElementById('mini'),
     endKicker: document.getElementById('endKicker'), endTitle: document.getElementById('endTitle'),
