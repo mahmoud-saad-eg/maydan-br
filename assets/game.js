@@ -548,47 +548,80 @@
     pickupToast._t = setTimeout(function () { el.pickup.style.opacity = 0; }, 1300);
   }
 
+  // floating joystick: a thumb can land anywhere on the left half and drag
   function stickStart(e) {
     stick.active = true; stick.id = e.pointerId;
-    var r = el.stick.getBoundingClientRect();
-    stick.cx = r.left + r.width / 2; stick.cy = r.top + r.height / 2;
-    stickMove(e);
+    stick.cx = e.clientX; stick.cy = e.clientY;
+    var s = el.stick, w = s.offsetWidth || 112, h = s.offsetHeight || 112;
+    s.style.left = (e.clientX - w / 2) + 'px';
+    s.style.top = (e.clientY - h / 2) + 'px';
+    s.style.right = 'auto'; s.style.bottom = 'auto';
+    s.classList.add('on');
+    stick.x = stick.y = 0;
+    el.stickKnob.style.transform = 'translate(0,0)';
   }
   function stickMove(e) {
     if (!stick.active || e.pointerId !== stick.id) return;
     var dx = e.clientX - stick.cx, dy = e.clientY - stick.cy;
-    var max = el.stick.clientWidth * 0.42;
+    var max = (el.stick.offsetWidth || 112) * 0.42;
     var d = Math.hypot(dx, dy) || 1;
     var k = Math.min(1, d / max);
     stick.x = dx / d * k; stick.y = dy / d * k;
     el.stickKnob.style.transform = 'translate(' + (stick.x * max) + 'px,' + (stick.y * max) + 'px)';
   }
   function stickEnd(e) {
-    if (e.pointerId !== stick.id) return;
+    if (!stick.active || e.pointerId !== stick.id) return;
     stick.active = false; stick.x = stick.y = 0; stick.id = -1;
     el.stickKnob.style.transform = 'translate(0,0)';
+    el.stick.classList.remove('on');
   }
-  el.stick.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); stickStart(e); });
-  el.stick.addEventListener('pointermove', stickMove);
-  el.stick.addEventListener('pointerup', stickEnd);
-  el.stick.addEventListener('pointercancel', stickEnd);
 
-  cv.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.42) return;
-    look.active = true; look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.moved = 0;
+  function isUiTarget(t) {
+    return !!(t && t.closest && t.closest('button, .overlay, .ov, #ovStart, #ovEnd, .rotate'));
+  }
+
+  function onDown(e) {
+    if (isUiTarget(e.target)) return;
+    if (G.state !== 'play' && G.state !== 'drop') return;
     initAudio();
-  });
-  cv.addEventListener('pointermove', function (e) {
+    var leftHalf = e.clientX < window.innerWidth * 0.52;
+    if (leftHalf) {
+      if (e.pointerType === 'mouse' && !stick.active) {
+        // mouse: left half walks, right half looks
+        e.preventDefault();
+        stickStart(e);
+        return;
+      }
+      e.preventDefault();
+      stickStart(e);
+      return;
+    }
+    if (!look.active) {
+      look.active = true; look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.moved = 0;
+    }
+  }
+  function onMove(e) {
+    if (stick.active && e.pointerId === stick.id) { e.preventDefault(); stickMove(e); return; }
     if (!look.active || e.pointerId !== look.id) return;
     var dx = e.clientX - look.x, dy = e.clientY - look.y;
     look.x = e.clientX; look.y = e.clientY;
     look.moved += Math.abs(dx) + Math.abs(dy);
     player.yaw -= dx * 0.0042;
     player.pitch = clamp(player.pitch - dy * 0.0034, -0.75, 0.7);
-  });
-  function lookEnd(e) { if (e.pointerId === look.id) { look.active = false; look.id = -1; } }
-  cv.addEventListener('pointerup', lookEnd);
-  cv.addEventListener('pointercancel', lookEnd);
+  }
+  function onUp(e) {
+    stickEnd(e);
+    if (look.active && e.pointerId === look.id) { look.active = false; look.id = -1; }
+  }
+
+  window.addEventListener('pointerdown', onDown, { passive: false });
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('blur', function () { stick.x = stick.y = 0; stick.active = false; stick.id = -1; look.active = false; firing = false; el.stick.classList.remove('on'); });
+  // keep the page from scrolling or zooming under a thumb
+  document.addEventListener('touchmove', function (e) { if (!isUiTarget(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
   el.fireBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); firing = true; });
   el.fireBtn.addEventListener('pointerup', function () { firing = false; });
