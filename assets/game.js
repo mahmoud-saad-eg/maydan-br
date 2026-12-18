@@ -386,17 +386,10 @@
     loot.push({ kind: kind, def: d, mesh: g, box: box, pos: new T.Vector3(x, 0, z), t: 0 });
   }
   // loot around places + a few in the open
-  places.forEach(function (p) {
-    var n = p.k === 'city' ? 8 : 5;
-    for (var i = 0; i < n; i++) {
-      var a = rand(0, 6.283), r = rand(1.5, 12);
-      spawnLoot(pick(['rifle', 'smg', 'sniper', 'medkit', 'armor', 'ammo', 'ammo']), p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
-    }
-  });
-  for (var li = 0; li < 26; li++) {
-    var la = rand(0, 6.283), lr = rand(10, CFG.mapR - 6);
-    spawnLoot(pick(['medkit', 'ammo', 'armor', 'smg']), Math.cos(la) * lr, Math.sin(la) * lr);
+  function spawnAllLoot() {
+    spawnAllLoot();
   }
+  spawnAllLoot();
 
   /* ------------------------------------------------------------------ fx */
   var tracers = [];
