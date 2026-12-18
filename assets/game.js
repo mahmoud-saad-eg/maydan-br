@@ -547,6 +547,20 @@
     return g;
   }
 
+  var pbody = new T.Group();
+  (function () {
+    var parts = botParts(0x2f6f9f);
+    pbody.add(new T.Mesh(parts.torso, VC_MAT));
+    function limb(geo, x, y) {
+      var pv = new T.Group(); pv.position.set(x, y, 0);
+      pv.add(new T.Mesh(geo, VC_MAT)); pbody.add(pv); return pv;
+    }
+    pbody.userData.legs = [limb(parts.leg, -0.14, 0.82), limb(parts.leg, 0.14, 0.82)];
+    pbody.userData.arms = [limb(parts.arm, -0.34, 1.46), limb(parts.arm, 0.34, 1.46)];
+    pbody.visible = false;
+    scene.add(pbody);
+  })();
+
   function spawnBot(i) {
     var p = pick(places);
     var a = rand(0, 6.283), r = rand(2, 13);
@@ -785,6 +799,7 @@
   var look = { active: false, id: -1, x: 0, y: 0, moved: 0 };
   var firing = false;
   var aiming = false;
+  var thirdPerson = false;
 
   var el = {
     hud: document.getElementById('hud'), rotate: document.getElementById('rotate'),
@@ -797,6 +812,7 @@
     hitmark: document.getElementById('hitmark'), vig: document.getElementById('vig'),
     flash: document.getElementById('flash'), fireBtn: document.getElementById('fireBtn'),
     scopeBtn: document.getElementById('scopeBtn'),
+    reloadBtn: document.getElementById('reloadBtn'), viewBtn: document.getElementById('viewBtn'),
     stick: document.getElementById('stick'), stickKnob: document.getElementById('stickKnob'),
     perf: document.getElementById('perf'), mini: document.getElementById('mini'),
     endKicker: document.getElementById('endKicker'), endTitle: document.getElementById('endTitle'),
@@ -905,6 +921,14 @@
   el.fireBtn.addEventListener('pointerup', function () { firing = false; });
   el.fireBtn.addEventListener('pointercancel', function () { firing = false; });
   el.fireBtn.addEventListener('pointerleave', function () { firing = false; });
+  el.reloadBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation(); initAudio(); startReload(false);
+  });
+  el.viewBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    thirdPerson = !thirdPerson;
+    el.viewBtn.classList.toggle('on', thirdPerson);
+  });
   el.scopeBtn.addEventListener('pointerdown', function (e) {
     e.preventDefault(); e.stopPropagation();
     aiming = !aiming;
@@ -1033,14 +1057,16 @@
       SFX.hit();
     }
   }
-  function startReload() {
+  function startReload(fast) {
     if (player.reloadEnd > performance.now() / 1000) return;
     if (player.res <= 0) return;
-    player.reloadEnd = performance.now() / 1000 + 1.7;
+    if (player.mag >= player.weapon.mag) return;
+    player.reloadEnd = performance.now() / 1000 + (fast ? 0.8 : 1.15);
     SFX.reload();
-    banner('بعمر', 700);
+    if (el.reloadBtn) el.reloadBtn.classList.add('on');
   }
   function finishReload() {
+    if (el.reloadBtn) el.reloadBtn.classList.remove('on');
     var need = player.weapon.mag - player.mag;
     var give = Math.min(need, player.res);
     player.mag += give;
@@ -1440,7 +1466,7 @@
       }
     } else if (G.state === 'play') {
       var mx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + stick.x;
-      var mz = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0) + stick.y;
+      var mz = (keys['w'] ? 1 : 0) - (keys['s'] ? 1 : 0) - stick.y;
       var len = Math.hypot(mx, mz);
       if (len > 1) { mx /= len; mz /= len; }
       var spd = CFG.moveSpeed;
@@ -1452,7 +1478,7 @@
         player.bob += dt * 9;
       }
       if (firing) shoot();
-      if (player.mag <= 0 && player.res > 0 && player.reloadEnd < performance.now() / 1000) startReload();
+      if (player.mag <= 0 && player.res > 0 && player.reloadEnd < performance.now() / 1000) startReload(true);
       if (player.reloadEnd && performance.now() / 1000 >= player.reloadEnd) { finishReload(); player.reloadEnd = 0; }
       zoneStep(dt);
       for (var i = 0; i < bots.length; i++) botThink(bots[i], dt);
@@ -1471,6 +1497,27 @@
     var bob = Math.sin(player.bob) * 0.035;
     camera.position.set(player.pos.x, player.y + bob, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+
+    // own body, seen in third person
+    var showBody = thirdPerson && (G.state === 'play' || G.state === 'drop');
+    pbody.visible = showBody;
+    if (showBody) {
+      var footY = player.y - 1.7;
+      pbody.position.set(player.pos.x, footY, player.pos.z);
+      pbody.rotation.y = player.yaw + Math.PI;
+      var moving = Math.hypot(stick.x, stick.y) > 0.15 || keys['w'] || keys['a'] || keys['s'] || keys['d'];
+      var pw = moving ? Math.sin(performance.now() / 150) * 0.5 : 0;
+      pbody.userData.legs[0].rotation.x = pw;
+      pbody.userData.legs[1].rotation.x = -pw;
+      pbody.userData.arms[0].rotation.x = -pw * 0.6;
+      pbody.userData.arms[1].rotation.x = pw * 0.6;
+    }
+    if (thirdPerson && G.state === 'play') {
+      var fwx = -Math.sin(player.yaw), fwz = -Math.cos(player.yaw);
+      var back = aiming ? 1.9 : 3.4, lift = aiming ? 1.55 : 1.75;
+      camera.position.set(player.pos.x - fwx * back, player.y - 1.7 + lift, player.pos.z - fwz * back);
+      camera.rotation.set(player.pitch * 0.7, player.yaw, 0, 'YXZ');
+    }
     if (G.state === 'drop' && player.dphase === 'plane') {
       var cd = plane.userData.dir || 0;
       camera.position.set(plane.position.x - Math.cos(cd) * 17, plane.position.y + 8, plane.position.z - Math.sin(cd) * 17);
@@ -1481,7 +1528,7 @@
       camera.rotation.y = player.yaw;
     }
     if (chute.visible) chute.position.set(player.pos.x, player.y, player.pos.z);
-    gun.visible = G.state === 'play';
+    gun.visible = G.state === 'play' && !thirdPerson;
     if (G.state === 'play') {
       player.kick *= Math.pow(0.0025, dt);
       gun.position.z = -0.54 + player.kick * 0.06;
@@ -1622,6 +1669,7 @@
     },
     zoneTo: function (r) { setZoneRadius(r); },
     fov: function () { return camera.fov; },
+    view: function (v) { thirdPerson = !!v; if (el.viewBtn) el.viewBtn.classList.toggle('on', thirdPerson); },
     aim: function (v) { aiming = !!v; if (el.scopeBtn) el.scopeBtn.classList.toggle('on', aiming); }
   };
   if (location.search.indexOf('perf=1') >= 0) {

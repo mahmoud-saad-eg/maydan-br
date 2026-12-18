@@ -176,3 +176,11 @@ button.primary:active{transform:scale(.985)}
   font-size:.7rem;font-weight:700;font-family:inherit;backdrop-filter:blur(6px)}
 .scopebtn.on{background:rgba(56,224,255,.28);border-color:rgba(56,224,255,.8);color:#eaffff}
 .scopebtn:active{transform:scale(.96)}
+
+.hudbtn{position:absolute;bottom:calc(92px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(16,24,32,.5);color:#dfe9f2;
+  font-size:.7rem;font-weight:700;font-family:inherit;pointer-events:auto;backdrop-filter:blur(6px)}
+.hudbtn:active{transform:scale(.96)}
+.hudbtn.on{background:rgba(56,224,255,.26);border-color:rgba(56,224,255,.75);color:#eaffff}
+#reloadBtn{left:calc(16px + env(safe-area-inset-left))}
+#viewBtn{left:calc(86px + env(safe-area-inset-left))}
