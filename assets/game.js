@@ -513,6 +513,7 @@
   var stick = { active: false, id: -1, x: 0, y: 0 };
   var look = { active: false, id: -1, x: 0, y: 0, moved: 0 };
   var firing = false;
+  var aiming = false;
 
   var el = {
     hud: document.getElementById('hud'), rotate: document.getElementById('rotate'),
@@ -606,8 +607,9 @@
     var dx = e.clientX - look.x, dy = e.clientY - look.y;
     look.x = e.clientX; look.y = e.clientY;
     look.moved += Math.abs(dx) + Math.abs(dy);
-    player.yaw -= dx * 0.0042;
-    player.pitch = clamp(player.pitch - dy * 0.0034, -0.75, 0.7);
+    var sens = aiming ? 0.55 : 1;
+    player.yaw -= dx * 0.0042 * sens;
+    player.pitch = clamp(player.pitch - dy * 0.0034 * sens, -0.75, 0.7);
   }
   function onUp(e) {
     stickEnd(e);
@@ -627,6 +629,11 @@
   el.fireBtn.addEventListener('pointerup', function () { firing = false; });
   el.fireBtn.addEventListener('pointercancel', function () { firing = false; });
   el.fireBtn.addEventListener('pointerleave', function () { firing = false; });
+  el.scopeBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    aiming = !aiming;
+    el.scopeBtn.classList.toggle('on', aiming);
+  });
 
   window.addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
@@ -721,9 +728,10 @@
     muzzle.material.opacity = 0.9;
 
     var dir = aimDir();
-    var spread = (Math.random() - 0.5) * w.spread * 0.017;
+    var sp = w.spread * (aiming ? 0.4 : 1);
+    var spread = (Math.random() - 0.5) * sp * 0.017;
     dir.applyAxisAngle(new T.Vector3(0, 1, 0), spread);
-    dir.y += (Math.random() - 0.5) * w.spread * 0.012;
+    dir.y += (Math.random() - 0.5) * sp * 0.012;
 
     var eye = new T.Vector3(player.pos.x, 1.6, player.pos.z);
     var best = null, bestT = 1e9;
@@ -957,6 +965,8 @@
   function play() {
     initAudio();
     goFullscreen();
+    aiming = false;
+    if (el.scopeBtn) el.scopeBtn.classList.remove('on');
     ambient(true);
     resetGame();
   }
@@ -1061,6 +1071,11 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, clock.getDelta());
     G.time += dt;
+    var targetFov = aiming ? (portrait() ? 46 : 40) : (portrait() ? 74 : 64);
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 14);
+      camera.updateProjectionMatrix();
+    }
 
     if (G.state === 'drop') {
       player.y -= CFG.dropSpeed * dt * (1 + (1 - player.y / CFG.dropY) * 0.6);
@@ -1275,7 +1290,9 @@
       }
       return best ? { x: +best.pos.x.toFixed(1), z: +best.pos.z.toFixed(1), kind: best.kind, d: +bd.toFixed(1) } : null;
     },
-    zoneTo: function (r) { setZoneRadius(r); }
+    zoneTo: function (r) { setZoneRadius(r); },
+    fov: function () { return camera.fov; },
+    aim: function (v) { aiming = !!v; if (el.scopeBtn) el.scopeBtn.classList.toggle('on', aiming); }
   };
   if (location.search.indexOf('perf=1') >= 0) {
     window.__perfOn = true;
