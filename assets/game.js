@@ -1042,6 +1042,21 @@
         pushOut(player.pos, 1.1);
         G.state = 'play';
         SFX.land();
+        // first thirty seconds: a gun is always close to where you land
+        var gunNear = false;
+        for (var gl = 0; gl < loot.length; gl++) {
+          var lk = loot[gl].kind;
+          if ((lk === 'rifle' || lk === 'smg' || lk === 'sniper') &&
+              Math.hypot(loot[gl].pos.x - player.pos.x, loot[gl].pos.z - player.pos.z) < 15) { gunNear = true; break; }
+        }
+        if (!gunNear) {
+          var ga = rand(0, 6.283);
+          var gp = { x: player.pos.x + Math.cos(ga) * 7, z: player.pos.z + Math.sin(ga) * 7 };
+          gp.x = clamp(gp.x, -CFG.mapR + 4, CFG.mapR - 4);
+          gp.z = clamp(gp.z, -CFG.mapR + 4, CFG.mapR - 4);
+          if (!freeSpot(gp.x, gp.z, 0.9)) pushOut(gp, 0.9);
+          spawnLoot(Math.random() < 0.5 ? 'smg' : 'rifle', gp.x, gp.z);
+        }
         banner('يلا بينا', 1200);
       }
     } else if (G.state === 'play') {
