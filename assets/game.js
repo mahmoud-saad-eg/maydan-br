@@ -44,14 +44,17 @@
     scene.add(dome);
   })();
 
-  var hemi = new T.HemisphereLight(0xcfe6ff, 0x8a7a5c, 0.62);
+  var hemi = new T.HemisphereLight(0xd6ecff, 0x9a8862, 0.72);
   scene.add(hemi);
-  var sun = new T.DirectionalLight(0xffe9c2, 1.12);
+  var sun = new T.DirectionalLight(0xfff0d2, 1.26);
   sun.position.set(72, 58, 34);
   scene.add(sun);
-  var fill = new T.DirectionalLight(0x9fc4e8, 0.22);
+  var fill = new T.DirectionalLight(0xa8c8ec, 0.26);
   fill.position.set(-60, 30, -50);
   scene.add(fill);
+  var bounce = new T.DirectionalLight(0xffe0b0, 0.16);
+  bounce.position.set(-20, -30, 40);
+  scene.add(bounce);
 
   /* ------------------------------------------------------------------ ground */
   function groundTex(rep) {
@@ -187,7 +190,7 @@
     add('box', 0xd9cfb8, cx + gw / 2, h * 0.5, cz - d / 2, 0.24, h, t + 0.1);
     add('box', 0xd9cfb8, cx, h - 0.3, cz - d / 2, gw + 0.24, 0.32, t + 0.1);
     // window openings on the long walls
-    add('box', 0x2b3138, cx - w / 2 - 0.02, h * 0.62, cz - d * 0.18, 0.06, 0.95, 1.1);
+    add('box', 0xffe3ae, cx - w / 2 - 0.02, h * 0.62, cz - d * 0.18, 0.06, 0.95, 1.1);
     add('box', 0x2b3138, cx + w / 2 + 0.02, h * 0.62, cz + d * 0.18, 0.06, 0.95, 1.1);
     add('box', 0xd9cfb8, cx - w / 2 - 0.05, h * 0.62 + 0.55, cz - d * 0.18, 0.1, 0.12, 1.25);
     add('box', 0xd9cfb8, cx + w / 2 + 0.05, h * 0.62 + 0.55, cz + d * 0.18, 0.1, 0.12, 1.25);
@@ -198,6 +201,12 @@
       addBlock(cx + (Math.random() < 0.5 ? -1 : 1) * w * 0.16, cz + d * 0.2, pw, h * 0.88, d * 0.36, 0xb6a992);
       addBlock(cx + (Math.random() < 0.5 ? -1 : 1) * w * 0.16, cz - d * 0.3, pw, h * 0.88, d * 0.24, 0xb6a992);
     }
+    // floor inside is in the roof's shade, so it reads darker than the grass
+    add('box', 0x6d6558, cx, 0.04, cz, w - 0.9, 0.03, d - 0.9);
+    // ceiling lamp and the warm pool it throws on the floor
+    add('box', 0xfff2cc, cx, h - 0.42, cz, 0.46, 0.1, 0.46);
+    add('box', 0x5b5348, cx, h - 0.24, cz, 0.05, 0.26, 0.05);
+    add('circle', 0xf3d9a6, cx, 0.07, cz, Math.min(2.6, w * 0.42), Math.min(2.6, w * 0.42), 1, -Math.PI / 2, 0);
     // rug
     add('box', 0x7d5a4a, cx, 0.03, cz, Math.min(2.4, w * 0.45), 0.02, Math.min(1.8, d * 0.35));
     // table with legs
@@ -211,6 +220,14 @@
     var bx = cx - w * 0.24, bz = cz + d * 0.22;
     add('box', 0x3f4650, bx, 0.26, bz, 1.15, 0.3, 2.0);
     add('box', 0xe6dfd0, bx, 0.44, bz - 0.72, 1.0, 0.14, 0.42);
+    // chairs by the table
+    add('box', 0x5f4a34, tx + 0.95, 0.42, tz, 0.42, 0.06, 0.42);
+    add('box', 0x5f4a34, tx + 1.12, 0.68, tz, 0.06, 0.6, 0.42);
+    add('box', 0x5f4a34, tx - 0.95, 0.42, tz, 0.42, 0.06, 0.42);
+    add('box', 0x5f4a34, tx - 1.12, 0.68, tz, 0.06, 0.6, 0.42);
+    // tv on the back wall
+    add('box', 0x22262c, cx, 1.45, cz + d / 2 - 0.5, 1.15, 0.7, 0.09);
+    add('box', 0x3a4a5c, cx, 1.45, cz + d / 2 - 0.56, 1.02, 0.58, 0.02);
     // shelf
     add('box', 0x7a5f43, cx + w * 0.26, 0.9, cz - d * 0.24, 1.4, 1.8, 0.36);
     add('box', 0x5f4a34, cx + w * 0.26, 1.42, cz - d * 0.24, 1.44, 0.08, 0.4);
@@ -229,7 +246,11 @@
     { n: 'السوق', x: -6, z: -52, k: 'town' },
     { n: 'القرية', x: 40, z: -2, k: 'town' },
     { n: 'المحطة', x: -50, z: -2, k: 'town' },
-    { n: 'الجبل', x: 6, z: 48, k: 'hill' }
+    { n: 'الجبل', x: 6, z: 48, k: 'hill' },
+    { n: 'الجامع', x: -20, z: 52, k: 'mosque' },
+    { n: 'الملعب', x: -62, z: 40, k: 'stadium' },
+    { n: 'محطة البنزين', x: 62, z: 14, k: 'gas' },
+    { n: 'البرج', x: -30, z: -64, k: 'tower' }
   ];
 
   function buildPlace(p) {
@@ -255,6 +276,77 @@
     } else if (p.k === 'port') {
       for (i = 0; i < 4; i++) addBlock(p.x + rand(-12, 12), p.z + rand(-10, 10), rand(3, 5), rand(2, 3), rand(3, 5), pick([0xb04a3a, 0x3a6bb0, 0xc9a13a]));
       for (i = 0; i < 3; i++) addBlock(p.x + rand(-14, 14), p.z + rand(-12, 12), 8, 1.2, 3, 0x6b6f73);
+    } else if (p.k === 'mosque') {
+      house(p.x, p.z, 15, 11, 5.2, 0xc7bda2, 0x8f8468);
+      add('ico', 0x6f8f7a, p.x, 5.2 + 1.5, p.z, 4.6, 2.8, 4.6, 0, 0);
+      add('cyl', 0x6f8f7a, p.x, 5.2 + 3.0, p.z, 0.55, 1.2, 0.55);
+      // minaret
+      var mx = p.x + 8.5, mz = p.z + 3.5;
+      add('cyl', 0xd6cdb2, mx, 7, mz, 1.15, 14, 1.15);
+      add('cyl', 0xb9ad94, mx, 9.4, mz, 1.7, 0.4, 1.7);
+      add('cyl', 0xd6cdb2, mx, 11.6, mz, 0.95, 4, 0.95);
+      add('cone', 0x5f7f6b, mx, 14.4, mz, 1.4, 2.2, 1.4);
+      addBlock(mx, mz, 2.2, 1.2, 2.2, 0xb9ad94);
+      // courtyard wall with an opening
+      addBlock(p.x - 9.5, p.z + 7.5, 12, 1.6, 0.5, 0xbfb397);
+      addBlock(p.x + 9.5, p.z + 7.5, 6, 1.6, 0.5, 0xbfb397);
+      addBlock(p.x - 15.2, p.z + 2, 0.5, 1.6, 11, 0xbfb397);
+      addBlock(p.x + 15.2, p.z + 2, 0.5, 1.6, 11, 0xbfb397);
+      for (i = 0; i < 4; i++) addTree(p.x - 12 + i * 8, p.z + 10.5, rand(0.9, 1.2));
+      add('box', 0x8a7f66, p.x, 0.05, p.z + 9.5, 20, 0.06, 7);
+      interiors.push({ x: p.x, z: p.z, w: 12, d: 8 });
+    } else if (p.k === 'stadium') {
+      // field, then stands around it with gaps at the corners
+      add('circle', 0x4f7a44, p.x, 0.03, p.z, 15, 15, 1, -Math.PI / 2, 0);
+      add('box', 0xd8d3c4, p.x, 0.045, p.z, 18, 0.05, 0.35);
+      add('circle', 0xd8d3c4, p.x, 0.05, p.z, 4.5, 4.5, 1, -Math.PI / 2, 0);
+      addBlock(p.x, p.z - 17, 34, 3.4, 4.2, 0x9a9384);
+      addBlock(p.x, p.z + 17, 34, 3.4, 4.2, 0x9a9384);
+      addBlock(p.x - 17, p.z, 4.2, 3.4, 30, 0x9a9384);
+      addBlock(p.x + 17, p.z, 4.2, 3.4, 30, 0x9a9384);
+      for (i = 0; i < 5; i++) {
+        add('box', 0x3d5f8a, p.x - 14 + i * 7, 3.5, p.z - 16.4, 5, 0.5, 0.6);
+        add('box', 0x3d5f8a, p.x - 14 + i * 7, 3.5, p.z + 16.4, 5, 0.5, 0.6);
+      }
+      // floodlight masts
+      for (i = 0; i < 4; i++) {
+        var fa = i / 4 * 6.283 + 0.78;
+        var fx = p.x + Math.cos(fa) * 20, fz = p.z + Math.sin(fa) * 20;
+        add('cyl', 0x8f9aa6, fx, 8, fz, 0.28, 16, 0.28);
+        add('box', 0xfff3d0, fx, 16.2, fz, 2.4, 0.9, 0.35, 0, Math.atan2(fz, fx));
+        blockers.push({ x: fx, z: fz, hw: 0.5, hd: 0.5 });
+      }
+    } else if (p.k === 'gas') {
+      // canopy on four pillars, pumps under it, a small shop and a truck
+      for (i = 0; i < 4; i++) {
+        var gx2 = p.x + (i % 2 ? 4.6 : -4.6), gz2 = p.z + (i < 2 ? -3.4 : 3.4);
+        add('cyl', 0x9aa2ab, gx2, 2.6, gz2, 0.32, 5.2, 0.32);
+        blockers.push({ x: gx2, z: gz2, hw: 0.4, hd: 0.4 });
+      }
+      add('box', 0xd8dde3, p.x, 5.35, p.z, 13, 0.35, 9.6);
+      add('box', 0xc94a3a, p.x, 5.6, p.z, 13.2, 0.18, 9.8);
+      for (i = 0; i < 2; i++) {
+        var px2 = p.x - 2.2 + i * 4.4;
+        addBlock(px2, p.z, 1.1, 1.7, 1.1, 0xe4e0d6);
+        add('box', 0x2b3138, px2, 1.9, p.z, 1.2, 0.5, 1.2);
+      }
+      house(p.x + 11, p.z - 6, 8, 7, 3.4, 0xb9b3a4, 0x7d7466);
+      addCar(p.x - 9, p.z + 7.5, 0.2, 0xb0a08a);
+      add('box', 0x2f6b3a, p.x, 0.02, p.z - 0.2, 16, 0.04, 12);
+    } else if (p.k === 'tower') {
+      // three floors with ledges you can fight around, and a stair block outside
+      addBlock(p.x, p.z, 13, 12, 13, 0x9aa0a8);
+      add('box', 0x7d838b, p.x, 4.1, p.z, 14, 0.3, 14);
+      add('box', 0x7d838b, p.x, 8.1, p.z, 14, 0.3, 14);
+      add('box', 0x6f757d, p.x, 12.2, p.z, 13.6, 0.4, 13.6);
+      for (i = 0; i < 3; i++) {
+        add('box', 0x2b3138, p.x - 3.2 + i * 3.2, 2.4 + (i % 2) * 4, p.z - 6.55, 1.9, 1.5, 0.12);
+        add('box', 0x2b3138, p.x + 6.55, 2.4 + i * 3.4, p.z - 3.2 + i * 3.2, 0.12, 1.5, 1.9);
+      }
+      addBlock(p.x + 8.6, p.z + 8.6, 4, 3, 4, 0x8d9298);
+      addBlock(p.x - 8.6, p.z + 8.6, 4, 3, 4, 0x8d9298);
+      addCar(p.x - 9, p.z - 8, 1.6, 0x556070);
+      interiors.push({ x: p.x, z: p.z - 0.5, w: 9, d: 9 });
     } else if (p.k === 'hill') {
       for (i = 0; i < 9; i++) addRock(p.x + rand(-14, 14), p.z + rand(-14, 14), rand(1.4, 3.4));
       addBlock(p.x, p.z, 6, 2.2, 6, 0x8f8b76);
@@ -340,6 +432,37 @@
   }
   flushStatic();
 
+  /* ---------------------------------------------------------- cover map */
+  var coverPts = [];
+  (function () {
+    for (var i = 0; i < blockers.length; i++) {
+      var b = blockers[i];
+      if (b.hw < 0.34 && b.hd < 0.34) continue;
+      var ox = b.hw + 0.95, oz = b.hd + 0.95;
+      var cands = [[b.x, b.z - oz], [b.x, b.z + oz], [b.x - ox, b.z], [b.x + ox, b.z]];
+      for (var c = 0; c < 4; c++) {
+        var p = cands[c];
+        if (p[0] < -CFG.mapR + 3 || p[0] > CFG.mapR - 3 || p[1] < -CFG.mapR + 3 || p[1] > CFG.mapR - 3) continue;
+        if (!freeSpot(p[0], p[1], 0.55)) continue;
+        coverPts.push({ x: p[0], z: p[1], bx: b.x, bz: b.z });
+      }
+    }
+  })();
+  function coverNear(x, z, tx, tz, maxD) {
+    var best = null, bestScore = 1e9;
+    for (var i = 0; i < coverPts.length; i++) {
+      var c = coverPts[i];
+      var d = Math.hypot(c.x - x, c.z - z);
+      if (d > maxD || d < 0.6) continue;
+      if (los(c.x, c.z, tx, tz)) continue;
+      var dt2 = Math.hypot(c.x - tx, c.z - tz);
+      if (dt2 < 6) continue;
+      var score = d + dt2 * 0.4;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
   /* ------------------------------------------------------------------ zone */
   var zone = { cx: 0, cz: 0, r: CFG.mapR + 6, phase: 0, t: 0, state: 'wait', target: null };
   var ZONE = [
@@ -418,10 +541,12 @@
 
   /* ------------------------------------------------------------------ player */
   var W = {
-    pistol: { id: 'pistol', n: 'مسدس', dmg: 17, rof: 0.3, mag: 12, spread: 2.4, range: 55, res: 999 },
-    smg: { id: 'smg', n: 'رشاش', dmg: 13, rof: 0.08, mag: 36, spread: 3.4, range: 60, res: 180 },
-    rifle: { id: 'rifle', n: 'بندقية', dmg: 24, rof: 0.15, mag: 30, spread: 1.9, range: 110, res: 150 },
-    sniper: { id: 'sniper', n: 'قناصة', dmg: 80, rof: 1.15, mag: 5, spread: 0.5, range: 220, res: 30 }
+    pistol: { id: 'pistol', n: 'مسدس', dmg: 17, rof: 0.28, mag: 12, spread: 2.4, range: 55, res: 999, reload: 0.95, kick: 0.6, tracer: 0xffe6a0, model: 'pistol' },
+    smg: { id: 'smg', n: 'رشاش', dmg: 12, rof: 0.075, mag: 36, spread: 3.6, range: 60, res: 180, reload: 1.1, kick: 0.5, tracer: 0xffe6a0, model: 'smg' },
+    rifle: { id: 'rifle', n: 'بندقية', dmg: 24, rof: 0.15, mag: 30, spread: 1.9, range: 110, res: 150, reload: 1.5, kick: 0.95, tracer: 0xffe6a0, model: 'rifle' },
+    sniper: { id: 'sniper', n: 'قناصة', dmg: 82, rof: 1.15, mag: 5, spread: 0.45, range: 220, res: 30, reload: 2.2, kick: 1.7, tracer: 0xd8f4ff, model: 'sniper' },
+    shotgun: { id: 'shotgun', n: 'شوزن', dmg: 15, rof: 0.8, mag: 6, spread: 9, range: 34, res: 36, reload: 2.4, kick: 1.6, pellets: 8, falloff: [7, 26, 0.22], tracer: 0xffd08a, model: 'shotgun' },
+    lmg: { id: 'lmg', n: 'رشاش تقيل', dmg: 16, rof: 0.075, mag: 80, spread: 4.6, range: 85, res: 240, reload: 3.3, kick: 1.15, tracer: 0xffcf6a, model: 'lmg' }
   };
 
   var player = {
@@ -434,34 +559,100 @@
   try { G.best = +(localStorage.getItem('maydan2-best') || 0); } catch (e) { }
 
   /* ------------------------------------------------------------------ gun view model */
-  var gun = new T.Group();
+  var gunRoot = new T.Group();
+  gunRoot.position.set(0.255, -0.215, -0.54);
+  gunRoot.rotation.set(0.05, -0.15, 0.02);
+  gunRoot.scale.setScalar(0.64);
+  camera.add(gunRoot);
   var matGun = new T.MeshBasicMaterial({ color: 0x424d5b });
   var matGun2 = new T.MeshBasicMaterial({ color: 0x252d38 });
   var matGun3 = new T.MeshBasicMaterial({ color: 0x353f4d });
   var matHand = new T.MeshBasicMaterial({ color: 0x7d5f4c });
-  function part(m, w, h, d, x, y, z, rx) {
-    var o = new T.Mesh(geoBox, m);
-    o.scale.set(w, h, d); o.position.set(x, y, z);
-    if (rx) o.rotation.x = rx;
-    gun.add(o); return o;
+  var matWood = new T.MeshBasicMaterial({ color: 0x6b4a2f });
+  var GUNS = {}, MUZZLE_Z = {};
+  function buildGun(id) {
+    var g = new T.Group();
+    function pp(m, w, h, d, x, y, z, rx) {
+      var o = new T.Mesh(geoBox, m);
+      o.scale.set(w, h, d); o.position.set(x, y, z);
+      if (rx) o.rotation.x = rx;
+      g.add(o); return o;
+    }
+    if (id === 'pistol') {
+      pp(matGun, 0.085, 0.105, 0.34, 0, 0, -0.05);
+      pp(matGun2, 0.045, 0.045, 0.32, 0, 0.012, -0.36);
+      pp(matGun2, 0.062, 0.15, 0.075, 0, -0.1, 0.09, -0.28);
+      pp(matGun3, 0.07, 0.085, 0.16, 0, -0.005, 0.15);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.115, 0.075);
+      pp(matHand, 0.07, 0.07, 0.11, 0, -0.085, -0.28);
+      MUZZLE_Z[id] = -0.5;
+    } else if (id === 'smg') {
+      pp(matGun2, 0.075, 0.1, 0.42, 0, 0, -0.08);
+      pp(matGun, 0.05, 0.05, 0.26, 0, 0.015, -0.42);
+      pp(matGun3, 0.055, 0.22, 0.1, 0, -0.16, -0.1);
+      pp(matGun3, 0.05, 0.16, 0.08, 0, -0.12, 0.1, -0.22);
+      pp(matGun, 0.045, 0.05, 0.22, 0, 0.02, 0.2);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.11, 0.09);
+      pp(matHand, 0.07, 0.07, 0.11, 0, -0.11, -0.32);
+      MUZZLE_Z[id] = -0.56;
+    } else if (id === 'rifle') {
+      pp(matGun, 0.08, 0.1, 0.5, 0, 0, -0.1);
+      pp(matGun2, 0.042, 0.042, 0.6, 0, 0.014, -0.62);
+      pp(matGun3, 0.05, 0.2, 0.1, 0, -0.14, -0.06);
+      pp(matGun3, 0.05, 0.15, 0.075, 0, -0.1, 0.12, -0.25);
+      pp(matWood, 0.06, 0.11, 0.34, 0, -0.01, 0.3);
+      pp(matGun2, 0.03, 0.035, 0.16, 0, 0.075, -0.14);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.11, 0.1);
+      pp(matHand, 0.07, 0.07, 0.11, 0, -0.11, -0.34);
+      MUZZLE_Z[id] = -0.92;
+    } else if (id === 'sniper') {
+      pp(matGun, 0.075, 0.095, 0.55, 0, 0, -0.12);
+      pp(matGun2, 0.036, 0.036, 0.95, 0, 0.014, -0.85);
+      pp(matGun3, 0.06, 0.06, 0.3, 0, 0.105, -0.16);
+      pp(matGun3, 0.075, 0.075, 0.05, 0, 0.105, -0.32);
+      pp(matGun3, 0.075, 0.075, 0.05, 0, 0.105, 0.0);
+      pp(matWood, 0.065, 0.13, 0.4, 0, -0.015, 0.34);
+      pp(matGun3, 0.05, 0.2, 0.09, 0, -0.14, -0.02);
+      pp(matGun2, 0.02, 0.16, 0.02, -0.05, -0.18, -0.55);
+      pp(matGun2, 0.02, 0.16, 0.02, 0.05, -0.18, -0.55);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.11, 0.1);
+      MUZZLE_Z[id] = -1.32;
+    } else if (id === 'shotgun') {
+      pp(matGun, 0.09, 0.11, 0.5, 0, 0, -0.1);
+      pp(matGun2, 0.062, 0.062, 0.78, 0, 0.02, -0.62);
+      pp(matGun3, 0.05, 0.05, 0.5, 0, -0.06, -0.56);
+      pp(matGun3, 0.06, 0.07, 0.16, 0, -0.06, -0.4);
+      pp(matWood, 0.07, 0.14, 0.4, 0, -0.02, 0.32);
+      pp(matGun3, 0.05, 0.15, 0.08, 0, -0.11, 0.1, -0.25);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.12, 0.08);
+      pp(matHand, 0.07, 0.07, 0.11, 0, -0.12, -0.42);
+      MUZZLE_Z[id] = -1.02;
+    } else {
+      pp(matGun, 0.1, 0.12, 0.58, 0, 0, -0.12);
+      pp(matGun2, 0.055, 0.055, 0.72, 0, 0.02, -0.7);
+      pp(matGun3, 0.11, 0.24, 0.26, 0, -0.16, -0.06);
+      pp(matGun3, 0.05, 0.16, 0.08, 0, -0.12, 0.14, -0.25);
+      pp(matWood, 0.065, 0.12, 0.34, 0, -0.01, 0.34);
+      pp(matGun2, 0.02, 0.18, 0.02, -0.06, -0.2, -0.66);
+      pp(matGun2, 0.02, 0.18, 0.02, 0.06, -0.2, -0.66);
+      pp(matHand, 0.075, 0.075, 0.1, 0, -0.12, 0.1);
+      MUZZLE_Z[id] = -1.06;
+    }
+    g.visible = false;
+    gunRoot.add(g);
+    GUNS[id] = g;
+    return g;
   }
-  part(matGun, 0.085, 0.105, 0.34, 0, 0, -0.05);
-  part(matGun2, 0.045, 0.045, 0.4, 0, 0.012, -0.4);
-  part(matGun3, 0.05, 0.1, 0.09, 0, -0.075, -0.3);
-  part(matGun2, 0.062, 0.062, 0.055, 0, 0.012, -0.53);
-  part(matGun2, 0.07, 0.17, 0.1, 0, -0.11, -0.015, 0.16);
-  part(matGun2, 0.062, 0.15, 0.075, 0, -0.1, 0.09, -0.28);
-  part(matGun3, 0.07, 0.085, 0.16, 0, -0.005, 0.15);
-  part(matGun2, 0.028, 0.05, 0.05, 0, 0.085, -0.1);
-  part(matHand, 0.075, 0.075, 0.1, 0, -0.115, 0.075);
-  part(matHand, 0.07, 0.07, 0.11, 0, -0.085, -0.28);
+  ['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'lmg'].forEach(buildGun);
   var muzzle = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), new T.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
-  muzzle.position.set(0, 0.012, -0.6); gun.add(muzzle);
-  gun.position.set(0.255, -0.215, -0.54);
-  gun.rotation.set(0.05, -0.15, 0.02);
-  gun.scale.setScalar(0.64);
-  camera.add(gun);
+  gunRoot.add(muzzle);
+  function syncGun() {
+    var id = player.weapon.model;
+    for (var k in GUNS) GUNS[k].visible = (k === id);
+    muzzle.position.set(0, 0.014, MUZZLE_Z[id] || -0.6);
+  }
   scene.add(camera);
+
 
   /* ------------------------------------------------------------------ bots */
   var bots = [];
@@ -589,7 +780,8 @@
       id: i, name: BOT_NAMES[i % BOT_NAMES.length], mesh: m, pos: new T.Vector3(x, 0, z),
       hp: 100, alive: true, yaw: 0, target: null, cd: rand(0.6, 2.2),
       dest: new T.Vector3(x + rand(-10, 10), 0, z + rand(-10, 10)), repath: 0, kills: 0,
-      phase: rand(0, 6.3), side: (i % 2) ? 1 : -1
+      phase: rand(0, 6.3), side: (i % 2) ? 1 : -1,
+      mag: 22 + (i % 5) * 3, magSize: 22 + (i % 5) * 3, reloadT: 0, cov: null, covT: 0, peekT: 0, hitT: 0
     };
     bots.push(b);
     return b;
@@ -637,6 +829,8 @@
     { k: 'rifle', c: 0x38e0ff, t: 'بندقية' },
     { k: 'smg', c: 0x9cff6a, t: 'رشاش' },
     { k: 'sniper', c: 0xffd166, t: 'قناصة' },
+    { k: 'shotgun', c: 0xff9a3c, t: 'شوزن' },
+    { k: 'lmg', c: 0xc77dff, t: 'رشاش تقيل' },
     { k: 'medkit', c: 0xff5a6e, t: 'شنطة إسعاف' },
     { k: 'armor', c: 0x7ea6ff, t: 'درع' },
     { k: 'ammo', c: 0xd9c48a, t: 'ذخيرة' }
@@ -672,8 +866,8 @@
     var B = [], D = [], dmat = LM.dark;
     function b(sx, sy, sz, x, y, z) { B.push([sx, sy, sz, x, y, z]); }
     function d(sx, sy, sz, x, y, z) { D.push([sx, sy, sz, x, y, z]); }
-    if (kind === 'rifle' || kind === 'smg' || kind === 'sniper') {
-      var L = kind === 'sniper' ? 0.95 : kind === 'rifle' ? 0.74 : 0.52;
+    if (kind === 'rifle' || kind === 'smg' || kind === 'sniper' || kind === 'shotgun' || kind === 'lmg') {
+      var L = kind === 'sniper' ? 0.95 : kind === 'lmg' ? 0.86 : kind === 'shotgun' ? 0.8 : kind === 'rifle' ? 0.74 : 0.52;
       d(0.07, 0.07, L, 0, 0.02, 0);
       b(0.1, 0.14, L * 0.32, 0, -0.01, L * 0.16);
       d(0.07, 0.19, 0.1, 0, -0.14, L * 0.1);
@@ -731,22 +925,22 @@
       spawnLoot(kind, sp.x, sp.z);
     }
     places.forEach(function (pl) {
-      var n = pl.k === 'city' ? 8 : 5;
+      var n = pl.k === 'city' ? 8 : pl.k === 'mosque' || pl.k === 'stadium' || pl.k === 'tower' || pl.k === 'gas' ? 7 : 5;
       for (var i = 0; i < n; i++) {
         var a = rand(0, 6.283), r = rand(1.5, 12);
-        put(pick(['rifle', 'smg', 'sniper', 'medkit', 'armor', 'ammo', 'ammo']), pl.x + Math.cos(a) * r, pl.z + Math.sin(a) * r);
+        put(pick(['rifle', 'smg', 'sniper', 'shotgun', 'lmg', 'medkit', 'armor', 'ammo', 'ammo']), pl.x + Math.cos(a) * r, pl.z + Math.sin(a) * r);
       }
     });
     interiors.forEach(function (b) {
       var k = Math.random() < 0.45 ? 2 : 1;
       for (var i = 0; i < k; i++) {
-        put(pick(['rifle', 'smg', 'medkit', 'armor', 'ammo', 'sniper']),
+        put(pick(['rifle', 'smg', 'shotgun', 'lmg', 'medkit', 'armor', 'ammo', 'sniper']),
           b.x + rand(-b.w / 2, b.w / 2), b.z + rand(-b.d / 2, b.d / 2));
       }
     });
     for (var j = 0; j < 26; j++) {
       var la = rand(0, 6.283), lr = rand(10, CFG.mapR - 6);
-      put(pick(['medkit', 'ammo', 'armor', 'smg']), Math.cos(la) * lr, Math.sin(la) * lr);
+      put(pick(['medkit', 'ammo', 'armor', 'smg', 'shotgun']), Math.cos(la) * lr, Math.sin(la) * lr);
     }
   }
   spawnAllLoot();
@@ -808,7 +1002,13 @@
     }
   }
   var SFX = {
-    shot: function (w) { blip(w === 'sniper' ? 150 : w === 'smg' ? 280 : 240, 0.07, 'square', w === 'sniper' ? 0.14 : 0.1, 60); noise(0.07, w === 'sniper' ? 0.18 : 0.12, 2600); },
+    shot: function (w) {
+      if (w === 'shotgun') { blip(96, 0.16, 'sawtooth', 0.16, 42); noise(0.2, 0.26, 1500); }
+      else if (w === 'sniper') { blip(150, 0.1, 'square', 0.15, 55); noise(0.12, 0.2, 2200); }
+      else if (w === 'lmg') { blip(120, 0.08, 'square', 0.13, 50); noise(0.1, 0.16, 2000); }
+      else if (w === 'smg') { blip(300, 0.05, 'square', 0.085, 90); noise(0.05, 0.09, 3000); }
+      else { blip(240, 0.07, 'square', 0.1, 60); noise(0.07, 0.12, 2600); }
+    },
     hit: function () { blip(900, 0.05, 'triangle', 0.08, 1300); },
     kill: function () { blip(520, 0.09, 'triangle', 0.1, 880); },
     pickup: function (kind) {
@@ -1071,45 +1271,50 @@
     if (player.mag <= 0) { startReload(); return; }
     player.lastShot = now;
     player.mag--;
-    player.kick = Math.min(1, player.kick + 0.9);
+    player.kick = Math.min(1.7, player.kick + (w.kick || 0.9));
     SFX.shot(w.id);
     muzzle.material.opacity = 0.9;
 
-    var dir = aimDir();
-    var sp = w.spread * (aiming ? 0.4 : 1);
-    var spread = (Math.random() - 0.5) * sp * 0.017;
-    dir.applyAxisAngle(new T.Vector3(0, 1, 0), spread);
-    dir.y += (Math.random() - 0.5) * sp * 0.012;
-
+    var base = aimDir();
+    var sp = w.spread * (aiming ? 0.45 : 1);
+    var pellets = w.pellets || 1;
     var eye = new T.Vector3(player.pos.x, 1.6, player.pos.z);
-    var best = null, bestT = 1e9;
-    for (var i = 0; i < bots.length; i++) {
-      var b = bots[i];
-      if (!b.alive) continue;
-      var to = new T.Vector3(b.pos.x - eye.x, 1.2 - eye.y, b.pos.z - eye.z);
-      var d = to.length();
-      if (d > w.range) continue;
-      to.normalize();
-      var dot = to.dot(dir);
-      var ang = Math.acos(clamp(dot, -1, 1));
-      var allow = Math.atan2(0.75, d) + 0.035;
-      if (ang > allow) continue;
-      if (!los(eye.x, eye.z, b.pos.x, b.pos.z)) continue;
-      if (d < bestT) { bestT = d; best = b; }
-    }
-    var end = eye.clone().add(dir.clone().multiplyScalar(best ? bestT : Math.min(w.range, 60)));
-    tracer(eye.clone().add(new T.Vector3(0.2, -0.1, 0)), end);
-    if (best) {
-      hurtBot(best, w.dmg, true);
-      hitMark();
-      SFX.hit();
+    for (var pi = 0; pi < pellets; pi++) {
+      var dir = base.clone();
+      var wide = pellets > 1 ? 1.7 : 1;
+      dir.applyAxisAngle(new T.Vector3(0, 1, 0), (Math.random() - 0.5) * sp * 0.017 * wide);
+      dir.y += (Math.random() - 0.5) * sp * 0.012 * wide;
+      var best = null, bestT = 1e9;
+      for (var i = 0; i < bots.length; i++) {
+        var b = bots[i];
+        if (!b.alive) continue;
+        var to = new T.Vector3(b.pos.x - eye.x, 1.2 - eye.y, b.pos.z - eye.z);
+        var d = to.length();
+        if (d > w.range) continue;
+        to.normalize();
+        var ang = Math.acos(clamp(to.dot(dir), -1, 1));
+        var allow = Math.atan2(0.78, d) + 0.035;
+        if (ang > allow) continue;
+        if (!los(eye.x, eye.z, b.pos.x, b.pos.z)) continue;
+        if (d < bestT) { bestT = d; best = b; }
+      }
+      var end = eye.clone().add(dir.clone().multiplyScalar(best ? bestT : Math.min(w.range, 60)));
+      if (pellets === 1 || pi < 4) tracer(eye.clone().add(new T.Vector3(0.2, -0.1, 0)), end, w.tracer);
+      if (best) {
+        var fall = 1;
+        if (w.falloff) fall = clamp(1 - (bestT - w.falloff[0]) / (w.falloff[1] - w.falloff[0]), w.falloff[2], 1);
+        hurtBot(best, w.dmg * fall, true);
+        hitMark();
+        SFX.hit();
+      }
     }
   }
   function startReload(fast) {
     if (player.reloadEnd > performance.now() / 1000) return;
     if (player.res <= 0) return;
     if (player.mag >= player.weapon.mag) return;
-    player.reloadEnd = performance.now() / 1000 + (fast ? 0.8 : 1.15);
+    var rt = player.weapon.reload || 1.15;
+    player.reloadEnd = performance.now() / 1000 + (fast ? Math.min(0.85, rt * 0.65) : rt);
     SFX.reload();
     if (el.reloadBtn) el.reloadBtn.classList.add('on');
   }
@@ -1124,6 +1329,8 @@
   function hurtBot(b, dmg, byPlayer) {
     if (!b.alive) return;
     b.hp -= dmg;
+    b.hitT = 1.1;
+    b.covT = 0;
     if (b.hp <= 0) {
       b.alive = false;
       b.mesh.visible = false;
@@ -1164,6 +1371,9 @@
   function botThink(b, dt) {
     if (!b.alive) return;
     b.repath -= dt;
+    if (b.reloadT > 0) b.reloadT -= dt;
+    if (b.hitT > 0) b.hitT -= dt;
+    if (b.covT > 0) b.covT -= dt;
     // pick target: re-scan a few times a second, not every frame (99 bots)
     if (b.target && b.target !== 'player' && !b.target.alive) b.target = null;
     if (b.target === 'player' && !player.alive) b.target = null;
@@ -1223,29 +1433,59 @@
         tx = b.dest.x; tz = b.dest.z;
       }
     }
+
+    /* ---- cover: reloading, hurt or shot at, get behind something solid ---- */
+    var hiding = false, toCover = false;
+    if (bestT) {
+      var needCover = b.reloadT > 0 || b.hp < 62 || b.hitT > 0;
+      if (needCover && b.covT <= 0) {
+        b.covT = 1.1;
+        b.cov = coverNear(b.pos.x, b.pos.z, tx, tz, b.reloadT > 0 ? 15 : 10);
+        b.peekT = rand(0.5, 1.3);
+      }
+      if (!needCover) b.cov = null;
+      if (b.cov) {
+        var cdx = b.cov.x - b.pos.x, cdz = b.cov.z - b.pos.z;
+        var cdist = Math.hypot(cdx, cdz);
+        if (cdist > 1.05) { tx = b.cov.x; tz = b.cov.z; toCover = true; }
+        else {
+          tx = b.pos.x; tz = b.pos.z;
+          b.peekT -= dt;
+          if (b.peekT < -1.4) b.peekT = rand(1.2, 2.2);
+          hiding = b.peekT > 0;
+        }
+      }
+    } else b.cov = null;
+
     var dx = tx - b.pos.x, dzz = tz - b.pos.z;
     var dd = Math.hypot(dx, dzz) || 1;
     var wantYaw = Math.atan2(dx, dzz);
+    if (hiding && bestT) wantYaw = Math.atan2((bestT === 'player' ? player.pos.x : bestT.pos.x) - b.pos.x,
+                                             (bestT === 'player' ? player.pos.z : bestT.pos.z) - b.pos.z);
     var dy = ((wantYaw - b.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    b.yaw += clamp(dy, -3.2 * dt, 3.2 * dt);
+    b.yaw += clamp(dy, -3.6 * dt, 3.6 * dt);
     b.mesh.rotation.y = b.yaw;
 
-    var keep = bestT ? (bestD > 16 ? 1 : bestD < 7 ? -0.6 : 0) : 1;
-    var spd = (bestT ? 3.6 : 4.4) * keep;
-    if (spd) {
+    var spd;
+    if (toCover) spd = 5.9;
+    else if (b.cov) spd = 0;
+    else spd = bestT ? (bestD > 16 ? 1.0 : bestD < 7 ? -0.6 : 0) * 3.6 : 4.4;
+    if (spd && dd > 0.35) {
       moveEnt(b.pos, (dx / dd) * spd * dt, (dzz / dd) * spd * dt);
-      b.mesh.position.set(b.pos.x, 0, b.pos.z);
       var sw = Math.sin(performance.now() / 160 + b.phase) * 0.45;
       b.mesh.userData.legs[0].rotation.x = sw;
       b.mesh.userData.legs[1].rotation.x = -sw;
       var ar = b.mesh.userData.arms;
       if (ar) { ar[0].rotation.x = -sw * 0.7; ar[1].rotation.x = sw * 0.7; }
     }
+    b.mesh.position.set(b.pos.x, hiding ? -0.36 : 0, b.pos.z);
 
     // shoot
     b.cd -= dt;
-    if (bestT && b.cd <= 0 && bestD < 40) {
+    if (bestT && b.cd <= 0 && bestD < 40 && !hiding && b.reloadT <= 0) {
       b.cd = rand(0.45, 1.1);
+      b.mag--;
+      if (b.mag <= 0) { b.reloadT = 1.7; b.mag = b.magSize; b.covT = 0; }
       var eyeB = new T.Vector3(b.pos.x, 1.5, b.pos.z);
       var tp = bestT === 'player' ? new T.Vector3(player.pos.x, 1.2, player.pos.z) : new T.Vector3(bestT.pos.x, 1.2, bestT.pos.z);
       tracer(eyeB, tp, 0xffa040);
@@ -1584,12 +1824,14 @@
       camera.rotation.y = player.yaw;
     }
     if (chute.visible) chute.position.set(player.pos.x, player.y, player.pos.z);
-    gun.visible = G.state === 'play' && !thirdPerson;
+    syncGun();
+    gunRoot.visible = G.state === 'play' && !thirdPerson;
     if (G.state === 'play') {
       player.kick *= Math.pow(0.0025, dt);
-      gun.position.z = -0.54 + player.kick * 0.06;
-      gun.position.y = -0.215 - player.kick * 0.01;
-      gun.rotation.x = 0.05 + player.kick * 0.14;
+      var rec = (player.weapon.kick || 0.9);
+      gunRoot.position.z = -0.54 + player.kick * 0.06 * rec;
+      gunRoot.position.y = -0.215 - player.kick * 0.012 * rec;
+      gunRoot.rotation.x = 0.05 + player.kick * 0.16 * rec;
     }
     muzzle.material.opacity *= Math.pow(0.0001, dt);
 
@@ -1726,6 +1968,14 @@
       return best ? { x: +best.pos.x.toFixed(1), z: +best.pos.z.toFixed(1), kind: best.kind, d: +bd.toFixed(1) } : null;
     },
     zoneTo: function (r) { setZoneRadius(r); },
+    give: function (k) { var w = W[k]; if (!w) return null; player.weapon = w; player.mag = w.mag; player.res = w.res; syncGun(); return w.id; },
+    covers: function () { return coverPts.length; },
+    inCover: function () {
+      var n = 0, c = 0;
+      for (var i = 0; i < bots.length; i++) { var b = bots[i]; if (b.alive && b.cov) { n++; if (Math.hypot(b.cov.x - b.pos.x, b.cov.z - b.pos.z) < 1.4) c++; } }
+      return { seeking: n, at: c };
+    },
+    shootAt: function (yaw, pitch) { player.yaw = yaw; if (pitch != null) player.pitch = pitch; shoot(); },
     fov: function () { return camera.fov; },
     view: function (v) { thirdPerson = !!v; if (el.viewBtn) el.viewBtn.classList.toggle('on', thirdPerson); },
     aim: function (v) { aiming = !!v; if (el.scopeBtn) el.scopeBtn.classList.toggle('on', aiming); }
