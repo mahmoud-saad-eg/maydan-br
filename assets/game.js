@@ -281,6 +281,43 @@
   }
   setZoneRadius(zone.r);
 
+  /* ------------------------------------------------------------------ plane + parachute */
+  var plane = new T.Group();
+  (function () {
+    var fus = new T.Mesh(geoBox, mat(0xb9c2cc)); fus.scale.set(1.3, 1.2, 9); plane.add(fus);
+    var wing = new T.Mesh(geoBox, mat(0xd8dee6)); wing.scale.set(11, 0.22, 1.8); wing.position.y = 0.2; plane.add(wing);
+    var tail = new T.Mesh(geoBox, mat(0xd8dee6)); tail.scale.set(4, 0.2, 1.1); tail.position.set(0, 0.35, 4.1); plane.add(tail);
+    var fin = new T.Mesh(geoBox, mat(0xd8dee6)); fin.scale.set(0.22, 1.5, 1.2); fin.position.set(0, 0.9, 4.1); plane.add(fin);
+    var nose = new T.Mesh(geoBox, mat(0x8f9aa6)); nose.scale.set(1.0, 1.0, 1.4); nose.position.z = -4.6; plane.add(nose);
+    plane.visible = false; scene.add(plane);
+  })();
+  var chute = new T.Group();
+  (function () {
+    var canopy = new T.Mesh(new T.ConeGeometry(2.4, 1.4, 14, 1, true),
+      new T.MeshLambertMaterial({ color: 0xff8a3d, side: T.DoubleSide }));
+    canopy.position.y = 3.5; chute.add(canopy);
+    for (var i = 0; i < 4; i++) {
+      var cord = new T.Mesh(geoBox, mat(0x33383f));
+      cord.scale.set(0.05, 3.0, 0.05);
+      var a = i / 4 * 6.283;
+      cord.position.set(Math.cos(a) * 0.95, 1.9, Math.sin(a) * 0.95);
+      chute.add(cord);
+    }
+    chute.visible = false; scene.add(chute);
+  })();
+  var planeSpeed = 26;
+  function jumpFromPlane() {
+    if (player.dphase !== 'plane') return;
+    player.dphase = 'fall';
+    plane.visible = false;
+    player.y = plane.position.y;
+    player.pos.set(clamp(plane.position.x, -CFG.mapR + 5, CFG.mapR - 5), 0,
+                   clamp(plane.position.z, -CFG.mapR + 5, CFG.mapR - 5));
+    if (el.fireBtn) el.fireBtn.textContent = 'اطلق';
+    banner('انزل بالباراشوت', 1300);
+    SFX.land();
+  }
+
   /* ------------------------------------------------------------------ player */
   var W = {
     pistol: { id: 'pistol', n: 'مسدس', dmg: 17, rof: 0.3, mag: 12, spread: 2.4, range: 55, res: 999 },
@@ -643,7 +680,11 @@
   document.addEventListener('touchmove', function (e) { if (!isUiTarget(e.target)) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
-  el.fireBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); firing = true; });
+  el.fireBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); initAudio();
+    if (G.state === 'drop' && player.dphase === 'plane') { jumpFromPlane(); return; }
+    firing = true;
+  });
   el.fireBtn.addEventListener('pointerup', function () { firing = false; });
   el.fireBtn.addEventListener('pointercancel', function () { firing = false; });
   el.fireBtn.addEventListener('pointerleave', function () { firing = false; });
@@ -983,10 +1024,22 @@
     for (var i = 0; i < CFG.bots; i++) spawnBot(i);
     G.botsAlive = CFG.bots;
     spawnAllLoot();
+    // start in the plane, flying across the map
+    var pa = rand(0, 6.283);
+    plane.userData.dir = pa;
+    plane.position.set(-Math.cos(pa) * (CFG.mapR + 26), 56, -Math.sin(pa) * (CFG.mapR + 26));
+    plane.rotation.y = Math.atan2(-Math.cos(pa), -Math.sin(pa)) + Math.PI;
+    plane.visible = true;
+    chute.visible = false;
+    player.dphase = 'plane';
+    player.pos.set(plane.position.x, 0, plane.position.z);
+    player.y = plane.position.y;
+    if (el.fireBtn) el.fireBtn.textContent = 'انزل';
+
     G.state = 'drop';
     el.ovStart.hidden = true;
     el.ovEnd.hidden = true;
-    banner('انزل', 1600);
+    banner('اقفز وقت ما تحب', 1800);
   }
   function play() {
     initAudio();
@@ -1103,19 +1156,36 @@
       camera.updateProjectionMatrix();
     }
 
-    if (G.state === 'drop') {
-      player.y -= CFG.dropSpeed * dt * (1 + (1 - player.y / CFG.dropY) * 0.6);
+    if (G.state === 'drop' && player.dphase === 'plane') {
+      var pdir = plane.userData.dir || 0;
+      plane.position.x += Math.cos(pdir) * planeSpeed * dt;
+      plane.position.z += Math.sin(pdir) * planeSpeed * dt;
+      player.pos.set(plane.position.x, 0, plane.position.z);
+      player.y = plane.position.y;
+      if (Math.abs(plane.position.x) > CFG.mapR + 34 || Math.abs(plane.position.z) > CFG.mapR + 34) jumpFromPlane();
+    } else if (G.state === 'drop') {
+      var fallSpd = player.dphase === 'chute' ? 7 : CFG.dropSpeed;
+      player.y -= fallSpd * dt * (1 + (1 - player.y / CFG.dropY) * 0.6);
       var mvx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + stick.x;
       var mvz = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0) + stick.y;
       if (mvx || mvz) {
-        var sp = 15 * dt;
+        var sp = (player.dphase === 'chute' ? 11 : 15) * dt;
         player.pos.x = clamp(player.pos.x + mvx * sp, -CFG.mapR + 3, CFG.mapR - 3);
         player.pos.z = clamp(player.pos.z + mvz * sp, -CFG.mapR + 3, CFG.mapR - 3);
+      }
+      if (player.dphase === 'fall' && player.y <= 26) {
+        player.dphase = 'chute';
+        chute.visible = true;
+        banner('الباراشوت اتفتح', 1200);
+        SFX.land();
       }
       if (player.y <= 1.7) {
         player.y = 1.7;
         pushOut(player.pos, 1.1);
+        chute.visible = false;
+        player.dphase = 'ground';
         G.state = 'play';
+        if (el.fireBtn) el.fireBtn.textContent = 'اطلق';
         SFX.land();
         // first thirty seconds: a gun is always close to where you land
         var gunNear = false;
@@ -1181,11 +1251,16 @@
     var bob = Math.sin(player.bob) * 0.035;
     camera.position.set(player.pos.x, player.y + bob, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
-    if (G.state === 'drop') {
+    if (G.state === 'drop' && player.dphase === 'plane') {
+      var cd = plane.userData.dir || 0;
+      camera.position.set(plane.position.x - Math.cos(cd) * 17, plane.position.y + 8, plane.position.z - Math.sin(cd) * 17);
+      camera.rotation.set(-0.3, Math.atan2(-Math.cos(cd), -Math.sin(cd)), 0, 'YXZ');
+    } else if (G.state === 'drop') {
       camera.position.y = player.y + 2.2;
       camera.rotation.x = -0.55;
       camera.rotation.y = player.yaw;
     }
+    if (chute.visible) chute.position.set(player.pos.x, player.y, player.pos.z);
     gun.visible = G.state === 'play';
     if (G.state === 'play') {
       player.kick *= Math.pow(0.0025, dt);
