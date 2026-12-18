@@ -44,11 +44,14 @@
     scene.add(dome);
   })();
 
-  var hemi = new T.HemisphereLight(0xdff0ff, 0x5b6b4a, 1.05);
+  var hemi = new T.HemisphereLight(0xcfe6ff, 0x8a7a5c, 0.62);
   scene.add(hemi);
-  var sun = new T.DirectionalLight(0xfff3d6, 0.85);
-  sun.position.set(60, 90, 30);
+  var sun = new T.DirectionalLight(0xffe9c2, 1.12);
+  sun.position.set(72, 58, 34);
   scene.add(sun);
+  var fill = new T.DirectionalLight(0x9fc4e8, 0.22);
+  fill.position.set(-60, 30, -50);
+  scene.add(fill);
 
   /* ------------------------------------------------------------------ ground */
   function groundTex(rep) {
@@ -166,6 +169,7 @@
     add('box', roofC, cx, h + 0.08, cz + (d + hd) / 4, w + 0.3, 0.16, (d - hd) / 2);
     add('box', roofC, cx - (w + hw) / 4, h + 0.08, cz, (w - hw) / 2, 0.16, hd);
     add('box', roofC, cx + (w + hw) / 4, h + 0.08, cz, (w - hw) / 2, 0.16, hd);
+    add('box', 0x2a2723, cx, 0.11, cz, w + 0.42, 0.22, d + 0.42);
     var t = 0.42;
     addBlock(cx - (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
     addBlock(cx + (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
