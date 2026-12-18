@@ -1049,6 +1049,20 @@
           if ((lk === 'rifle' || lk === 'smg' || lk === 'sniper') &&
               Math.hypot(loot[gl].pos.x - player.pos.x, loot[gl].pos.z - player.pos.z) < 15) { gunNear = true; break; }
         }
+        // give him room: no bot starts the fight on top of the drop point
+        for (var bb = 0; bb < bots.length; bb++) {
+          var bo = bots[bb];
+          if (!bo.alive) continue;
+          if (Math.hypot(bo.pos.x - player.pos.x, bo.pos.z - player.pos.z) < 38) {
+            var ea = rand(0, 6.283), er = rand(42, 68);
+            var ex = clamp(player.pos.x + Math.cos(ea) * er, -CFG.mapR + 6, CFG.mapR - 6);
+            var ez = clamp(player.pos.z + Math.sin(ea) * er, -CFG.mapR + 6, CFG.mapR - 6);
+            var ep = { x: ex, z: ez };
+            if (!freeSpot(ep.x, ep.z, 1.1)) pushOut(ep, 1.1);
+            bo.pos.x = ep.x; bo.pos.z = ep.z;
+            bo.mesh.position.x = ep.x; bo.mesh.position.z = ep.z;
+          }
+        }
         if (!gunNear) {
           var ga = rand(0, 6.283);
           var gp = { x: player.pos.x + Math.cos(ga) * 7, z: player.pos.z + Math.sin(ga) * 7 };
