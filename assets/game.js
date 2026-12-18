@@ -462,50 +462,78 @@
   var SKINS = [0xd8b48c, 0xc79a6b, 0xa97c50, 0x8a5f3c];
   var PANTS = [0x33383f, 0x2c3138, 0x4a4438, 0x39404a];
   var HELMETS = [0x3d4650, 0x5a5340, 0x33402f];
+  var VC_MAT = new T.MeshLambertMaterial({ vertexColors: true });
+  function mergeColored(specs) {
+    var pos = [], nor = [], col = [];
+    var mtx = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
+    for (var i = 0; i < specs.length; i++) {
+      var sp = specs[i];
+      var g = geoBox.clone().toNonIndexed();
+      mtx.compose(v.set(sp[3], sp[4], sp[5]), q, sc.set(sp[0], sp[1], sp[2]));
+      g.applyMatrix4(mtx);
+      var pa = g.attributes.position.array, na = g.attributes.normal.array;
+      var c = new T.Color(sp[6]);
+      for (var k = 0; k < pa.length; k += 3) { pos.push(pa[k], pa[k + 1], pa[k + 2]); col.push(c.r, c.g, c.b); }
+      for (var k2 = 0; k2 < na.length; k2++) nor.push(na[k2]);
+      g.dispose();
+    }
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    return geo;
+  }
+  var BOT_CACHE = {};
+  function botParts(c) {
+    var skin = pick(SKINS), pants = pick(PANTS);
+    var helmC = Math.random() < 0.65 ? pick(HELMETS) : 0;
+    var key = c + '|' + skin + '|' + pants + '|' + helmC;
+    if (BOT_CACHE[key]) return BOT_CACHE[key];
+    var torso = [
+      [0.5, 0.26, 0.3, 0, 0.9, 0, pants],
+      [0.58, 0.56, 0.34, 0, 1.26, 0, c],
+      [0.62, 0.38, 0.4, 0, 1.3, 0, 0x2b3138],
+      [0.15, 0.1, 0.15, 0, 1.58, 0, skin],
+      [0.29, 0.3, 0.29, 0, 1.75, 0, skin],
+      [0.42, 0.46, 0.22, 0, 1.28, 0.26, 0x2b2f36]
+    ];
+    if (helmC) torso.push([0.31, 0.13, 0.31, 0, 1.9, 0, helmC]);
+    var leg = [
+      [0.19, 0.44, 0.22, 0, -0.22, 0, pants],
+      [0.17, 0.4, 0.2, 0, -0.62, 0, pants],
+      [0.19, 0.13, 0.28, 0, -0.84, -0.03, 0x1d2229]
+    ];
+    var arm = [
+      [0.15, 0.34, 0.16, 0, -0.16, 0, c],
+      [0.14, 0.3, 0.15, 0, -0.46, 0, skin]
+    ];
+    var out = { torso: mergeColored(torso), leg: mergeColored(leg), arm: mergeColored(arm) };
+    BOT_CACHE[key] = out;
+    return out;
+  }
   function makeBot(c) {
     var g = new T.Group();
-    var skin = pick(SKINS), pants = pick(PANTS);
+    var parts = botParts(c);
 
-    var hips = new T.Mesh(geoBox, mat(pants));
-    hips.scale.set(0.5, 0.26, 0.3); hips.position.y = 0.9; g.add(hips);
-    var chest = new T.Mesh(geoBox, mat(c));
-    chest.scale.set(0.58, 0.56, 0.34); chest.position.y = 1.26; g.add(chest);
-    var vest = new T.Mesh(geoBox, mat(0x2b3138));
-    vest.scale.set(0.62, 0.38, 0.4); vest.position.y = 1.3; g.add(vest);
-    var neck = new T.Mesh(geoBox, mat(skin));
-    neck.scale.set(0.15, 0.1, 0.15); neck.position.y = 1.58; g.add(neck);
-    var head = new T.Mesh(geoBox, mat(skin));
-    head.scale.set(0.29, 0.3, 0.29); head.position.y = 1.75; g.add(head);
-    var helm = null;
-    if (Math.random() < 0.65) {
-      helm = new T.Mesh(geoSphere, mat(pick(HELMETS)));
-      helm.scale.set(0.2, 0.15, 0.2); helm.position.y = 1.87; g.add(helm);
-    }
-    var pack = new T.Mesh(geoBox, mat(0x2b2f36));
-    pack.scale.set(0.42, 0.46, 0.22); pack.position.set(0, 1.28, 0.26); g.add(pack);
+    g.add(new T.Mesh(parts.torso, VC_MAT));
 
-    function leg(sx) {
-      var pivot = new T.Group(); pivot.position.set(sx, 0.82, 0);
-      var thigh = new T.Mesh(geoBox, mat(pants)); thigh.scale.set(0.19, 0.44, 0.22); thigh.position.y = -0.22; pivot.add(thigh);
-      var shin = new T.Mesh(geoBox, mat(pants)); shin.scale.set(0.17, 0.4, 0.2); shin.position.y = -0.62; pivot.add(shin);
-      var boot = new T.Mesh(geoBox, mat(0x1d2229)); boot.scale.set(0.19, 0.13, 0.28); boot.position.set(0, -0.84, -0.03); pivot.add(boot);
-      g.add(pivot); return pivot;
+    function limb(geo, x, y) {
+      var pivot = new T.Group();
+      pivot.position.set(x, y, 0);
+      pivot.add(new T.Mesh(geo, VC_MAT));
+      g.add(pivot);
+      return pivot;
     }
-    function arm(sx) {
-      var pivot = new T.Group(); pivot.position.set(sx, 1.46, 0);
-      var up = new T.Mesh(geoBox, mat(c)); up.scale.set(0.15, 0.34, 0.16); up.position.y = -0.16; pivot.add(up);
-      var fore = new T.Mesh(geoBox, mat(skin)); fore.scale.set(0.14, 0.3, 0.15); fore.position.y = -0.46; pivot.add(fore);
-      g.add(pivot); return pivot;
-    }
-    var legL = leg(-0.14), legR = leg(0.14);
-    var armL = arm(-0.34), armR = arm(0.34);
+    var legL = limb(parts.leg, -0.14, 0.82), legR = limb(parts.leg, 0.14, 0.82);
+    var armL = limb(parts.arm, -0.34, 1.46), armR = limb(parts.arm, 0.34, 1.46);
+
     var rg = new T.Mesh(geoBox, mat(0x1d2229));
     rg.scale.set(0.08, 0.08, 0.62); rg.position.set(0.2, 1.12, -0.34); g.add(rg);
 
     var fl = new T.Mesh(new T.PlaneGeometry(0.55, 0.55), new T.MeshBasicMaterial({
       color: 0xffd08a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false
     }));
-    fl.position.set(0.2, 1.12, -0.68); g.add(fl);
+    fl.position.set(0.2, 1.12, -0.68); fl.visible = false; g.add(fl);
     var alertM = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), new T.MeshBasicMaterial({ color: 0xff3b30 }));
     alertM.position.set(0, 2.05, 0); alertM.visible = false; g.add(alertM);
 
@@ -513,7 +541,7 @@
     g.userData.arms = [armL, armR];
     g.userData.flash = fl;
     g.userData.alert = alertM;
-    g.userData.small = [pack, armL, armR, rg, helm].filter(Boolean);
+    g.userData.small = [armL, armR, rg];
     g.scale.setScalar(rand(0.94, 1.07));
     return g;
   }
