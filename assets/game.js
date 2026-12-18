@@ -249,17 +249,17 @@
   ];
   var zoneWall = new T.Mesh(
     new T.CylinderGeometry(1, 1, 1, 64, 1, true),
-    new T.MeshBasicMaterial({ color: 0xff4fa3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false })
+    new T.MeshBasicMaterial({ color: 0xff4fa3, transparent: true, opacity: 0.26, side: T.DoubleSide, depthWrite: false })
   );
-  zoneWall.position.y = 22; scene.add(zoneWall);
+  zoneWall.position.y = 12; scene.add(zoneWall);
   var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0xff7fc0, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
   zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.y = 0.06; scene.add(zoneRing);
 
   function setZoneRadius(r) {
     zone.r = r;
-    zoneWall.scale.set(r, 46, r);
+    zoneWall.scale.set(r, 24, r);
     zoneRing.scale.set(r, r, 1);
-    zoneWall.position.set(zone.cx, 22, zone.cz);
+    zoneWall.position.set(zone.cx, 12, zone.cz);
     zoneRing.position.set(zone.cx, 0.06, zone.cz);
   }
   setZoneRadius(zone.r);
