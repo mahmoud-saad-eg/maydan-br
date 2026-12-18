@@ -30,6 +30,20 @@
   var camera = new T.PerspectiveCamera(68, 1, 0.1, 400);
   camera.position.set(0, 1.65, 0);
 
+  (function sky() {
+    var c = document.createElement('canvas'); c.width = 8; c.height = 160;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 160);
+    grad.addColorStop(0, '#4f96d6');
+    grad.addColorStop(0.55, '#a8cbe6');
+    grad.addColorStop(1, '#eee2c9');
+    g.fillStyle = grad; g.fillRect(0, 0, 8, 160);
+    var tex = new T.CanvasTexture(c);
+    var dome = new T.Mesh(new T.SphereGeometry(300, 16, 12),
+      new T.MeshBasicMaterial({ map: tex, side: T.BackSide, depthWrite: false, fog: false }));
+    scene.add(dome);
+  })();
+
   var hemi = new T.HemisphereLight(0xdff0ff, 0x5b6b4a, 1.05);
   scene.add(hemi);
   var sun = new T.DirectionalLight(0xfff3d6, 0.85);
@@ -235,10 +249,10 @@
   ];
   var zoneWall = new T.Mesh(
     new T.CylinderGeometry(1, 1, 1, 64, 1, true),
-    new T.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.26, side: T.DoubleSide, depthWrite: false })
+    new T.MeshBasicMaterial({ color: 0xff4fa3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false })
   );
   zoneWall.position.y = 22; scene.add(zoneWall);
-  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0x9ff4ff, transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false }));
+  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0xff7fc0, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
   zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.y = 0.06; scene.add(zoneRing);
 
   function setZoneRadius(r) {
