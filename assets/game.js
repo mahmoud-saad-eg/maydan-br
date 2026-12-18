@@ -468,7 +468,8 @@
     var mtx = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
     for (var i = 0; i < specs.length; i++) {
       var sp = specs[i];
-      var g = geoBox.clone().toNonIndexed();
+      var base = sp[7] === 'sphere' ? geoSphere : geoBox;
+      var g = base.clone().toNonIndexed();
       mtx.compose(v.set(sp[3], sp[4], sp[5]), q, sc.set(sp[0], sp[1], sp[2]));
       g.applyMatrix4(mtx);
       var pa = g.attributes.position.array, na = g.attributes.normal.array;
@@ -497,7 +498,7 @@
       [0.29, 0.3, 0.29, 0, 1.75, 0, skin],
       [0.42, 0.46, 0.22, 0, 1.28, 0.26, 0x2b2f36]
     ];
-    if (helmC) torso.push([0.31, 0.13, 0.31, 0, 1.9, 0, helmC]);
+    if (helmC) torso.push([0.21, 0.16, 0.21, 0, 1.87, 0, helmC, 'sphere']);
     var leg = [
       [0.19, 0.44, 0.22, 0, -0.22, 0, pants],
       [0.17, 0.4, 0.2, 0, -0.62, 0, pants],
@@ -1508,9 +1509,8 @@
       var vd = Math.hypot(vbo.pos.x - player.pos.x, vbo.pos.z - player.pos.z);
       vbo.mesh.visible = vd < 65;
       if (!vbo.mesh.visible) continue;
-      var fine = vd < 15;
       var sm = vbo.mesh.userData.small;
-      for (var si = 0; si < sm.length; si++) sm[si].visible = fine;
+      for (var si = 0; si < sm.length; si++) sm[si].visible = true;
     }
 
     // bot muzzle flashes
