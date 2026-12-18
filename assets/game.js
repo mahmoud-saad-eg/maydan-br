@@ -571,8 +571,10 @@
   })();
 
   function spawnBot(i) {
-    var p = pick(places);
-    var a = rand(0, 6.283), r = rand(2, 13);
+    var p = (i % 4 === 3)
+      ? { x: rand(-CFG.mapR + 26, CFG.mapR - 26), z: rand(-CFG.mapR + 26, CFG.mapR - 26) }
+      : places[i % places.length];
+    var a = rand(0, 6.283), r = rand(4, 30);
     var x = clamp(p.x + Math.cos(a) * r, -CFG.mapR + 4, CFG.mapR - 4);
     var z = clamp(p.z + Math.sin(a) * r, -CFG.mapR + 4, CFG.mapR - 4);
     var guard = 0;
@@ -586,7 +588,8 @@
     var b = {
       id: i, name: BOT_NAMES[i % BOT_NAMES.length], mesh: m, pos: new T.Vector3(x, 0, z),
       hp: 100, alive: true, yaw: 0, target: null, cd: rand(0.6, 2.2),
-      dest: new T.Vector3(x, 0, z), repath: 0, kills: 0, phase: rand(0, 6.3)
+      dest: new T.Vector3(x + rand(-10, 10), 0, z + rand(-10, 10)), repath: 0, kills: 0,
+      phase: rand(0, 6.3), side: (i % 2) ? 1 : -1
     };
     bots.push(b);
     return b;
@@ -1199,6 +1202,14 @@
     if (bestT) {
       tx = bestT === 'player' ? player.pos.x : bestT.pos.x;
       tz = bestT === 'player' ? player.pos.z : bestT.pos.z;
+      // come at him on a curve, from both sides, instead of in a straight line
+      if (bestD > 6 && bestD < 34) {
+        var ffx = tx - b.pos.x, ffz = tz - b.pos.z;
+        var ffl = Math.hypot(ffx, ffz) || 1;
+        var off = Math.min(11, bestD * 0.5) * (b.side || 1);
+        tx += (-ffz / ffl) * off;
+        tz += (ffx / ffl) * off;
+      }
     } else {
       // move toward zone centre if outside, else wander
       var dz = Math.hypot(b.pos.x - zone.cx, b.pos.z - zone.cz);
