@@ -552,57 +552,80 @@
     { k: 'ammo', c: 0xd9c48a, t: 'ذخيرة' }
   ];
   var LM = {
-    dark: new T.MeshLambertMaterial({ color: 0x23282f }),
-    metal: new T.MeshLambertMaterial({ color: 0x8f9aa6 }),
-    wood: new T.MeshLambertMaterial({ color: 0x6b5335 }),
-    white: new T.MeshLambertMaterial({ color: 0xf1efe8 }),
-    red: new T.MeshLambertMaterial({ color: 0xd8443a }),
-    brass: new T.MeshLambertMaterial({ color: 0xc9a13a })
+    dark: mat(0x23282f),
+    metal: mat(0x8f9aa6),
+    wood: mat(0x6b5335),
+    white: mat(0xf1efe8),
+    red: mat(0xd8443a),
+    brass: mat(0xc9a13a)
   };
-  function lootParts(kind, c) {
-    var g = new T.Group();
-    var own = new T.MeshLambertMaterial({ color: c });
-    function part(m, sx, sy, sz, x, y, z) {
-      var o = new T.Mesh(geoBox, m);
-      o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o;
+  var LOOT_GEO = {};
+  function mergeSpecs(list) {
+    var pos = [], nor = [], mtx = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
+    for (var i = 0; i < list.length; i++) {
+      var sp = list[i];
+      var g = geoBox.clone().toNonIndexed();
+      mtx.compose(v.set(sp[3], sp[4], sp[5]), q, sc.set(sp[0], sp[1], sp[2]));
+      g.applyMatrix4(mtx);
+      var pa = g.attributes.position.array, na = g.attributes.normal.array;
+      for (var k = 0; k < pa.length; k++) pos.push(pa[k]);
+      for (var k2 = 0; k2 < na.length; k2++) nor.push(na[k2]);
+      g.dispose();
     }
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    return geo;
+  }
+  function lootGeo(kind) {
+    if (LOOT_GEO[kind]) return LOOT_GEO[kind];
+    var B = [], D = [], dmat = LM.dark;
+    function b(sx, sy, sz, x, y, z) { B.push([sx, sy, sz, x, y, z]); }
+    function d(sx, sy, sz, x, y, z) { D.push([sx, sy, sz, x, y, z]); }
     if (kind === 'rifle' || kind === 'smg' || kind === 'sniper') {
-      var len = kind === 'sniper' ? 0.95 : kind === 'rifle' ? 0.74 : 0.52;
-      part(LM.dark, 0.07, 0.07, len, 0, 0.02, 0);                 // barrel
-      part(own, 0.1, 0.14, len * 0.32, 0, -0.01, len * 0.16);     // receiver
-      part(LM.dark, 0.07, 0.19, 0.1, 0, -0.14, len * 0.1);        // magazine
-      part(LM.dark, 0.06, 0.11, 0.09, 0, -0.1, len * 0.32);       // grip
-      part(LM.dark, 0.08, 0.1, 0.22, 0, -0.02, len * 0.44);       // stock
-      if (kind !== 'smg') part(LM.metal, 0.05, 0.05, kind === 'sniper' ? 0.32 : 0.15, 0, 0.1, 0.02);
+      var L = kind === 'sniper' ? 0.95 : kind === 'rifle' ? 0.74 : 0.52;
+      d(0.07, 0.07, L, 0, 0.02, 0);
+      b(0.1, 0.14, L * 0.32, 0, -0.01, L * 0.16);
+      d(0.07, 0.19, 0.1, 0, -0.14, L * 0.1);
+      d(0.06, 0.11, 0.09, 0, -0.1, L * 0.32);
+      d(0.08, 0.1, 0.22, 0, -0.02, L * 0.44);
+      if (kind !== 'smg') d(0.05, 0.05, kind === 'sniper' ? 0.32 : 0.15, 0, 0.1, 0.02);
     } else if (kind === 'medkit') {
-      part(LM.white, 0.4, 0.26, 0.28, 0, 0, 0);
-      part(LM.red, 0.09, 0.2, 0.3, 0, 0, 0);
-      part(LM.red, 0.24, 0.09, 0.3, 0, 0, 0);
+      b(0.4, 0.26, 0.28, 0, 0, 0);
+      dmat = LM.red;
+      d(0.09, 0.19, 0.3, 0, 0, 0);
+      d(0.24, 0.09, 0.3, 0, 0, 0);
     } else if (kind === 'armor') {
-      part(own, 0.36, 0.34, 0.15, 0, 0, 0);
-      part(own, 0.15, 0.11, 0.17, -0.2, 0.15, 0);
-      part(own, 0.15, 0.11, 0.17, 0.2, 0.15, 0);
-      part(LM.dark, 0.3, 0.06, 0.16, 0, -0.14, 0);
+      b(0.36, 0.34, 0.15, 0, 0, 0);
+      b(0.15, 0.11, 0.17, -0.2, 0.15, 0);
+      b(0.15, 0.11, 0.17, 0.2, 0.15, 0);
+      d(0.3, 0.06, 0.16, 0, -0.14, 0);
     } else {
-      part(LM.wood, 0.36, 0.22, 0.26, 0, 0, 0);
-      part(LM.dark, 0.38, 0.05, 0.28, 0, 0.12, 0);
-      part(LM.brass, 0.08, 0.07, 0.03, 0, 0.02, 0.14);
+      b(0.36, 0.22, 0.26, 0, 0, 0);
+      d(0.38, 0.05, 0.28, 0, 0.12, 0);
+      dmat = LM.brass;
+      d(0.08, 0.07, 0.03, 0, 0.02, 0.14);
     }
-    return g;
+    LOOT_GEO[kind] = { body: mergeSpecs(B), detail: mergeSpecs(D), dmat: dmat };
+    return LOOT_GEO[kind];
   }
   function spawnLoot(kind, x, z) {
     var d = LOOT_DEF.filter(function (l) { return l.k === kind; })[0];
     var g = new T.Group();
-    var box = lootParts(kind, d.c);
-    box.position.y = 0.52;
-    box.rotation.x = kind === 'medkit' || kind === 'armor' || kind === 'ammo' ? 0 : 0.12;
-    box.scale.setScalar(0.95);
-    g.add(box);
-    var glow = new T.Mesh(new T.PlaneGeometry(1.4, 1.4), new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.26, blending: T.AdditiveBlending, depthWrite: false }));
-    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.04; g.add(glow);
+    var shape = lootGeo(kind);
+    var holder = new T.Group();
+    holder.add(new T.Mesh(shape.body, mat(d.c)));
+    holder.add(new T.Mesh(shape.detail, shape.dmat));
+    holder.position.y = 0.52;
+    holder.rotation.x = kind === 'medkit' || kind === 'armor' || kind === 'ammo' ? 0 : 0.12;
+    holder.scale.setScalar(0.95);
+    g.add(holder);
+    var ring = new T.Mesh(new T.RingGeometry(0.4, 0.54, 18),
+      new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
     g.position.set(x, 0, z);
     scene.add(g);
-    loot.push({ kind: kind, def: d, mesh: g, box: box, pos: new T.Vector3(x, 0, z), t: 0 });
+    loot.push({ kind: kind, def: d, mesh: g, box: holder, pos: new T.Vector3(x, 0, z), t: 0 });
   }
   // loot around places + a few in the open
   function spawnAllLoot() {
