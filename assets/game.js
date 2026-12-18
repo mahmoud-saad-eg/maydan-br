@@ -161,6 +161,11 @@
   function house(cx, cz, w, d, h, wallC, roofC) {
     interiors.push({ x: cx, z: cz, w: w - 1.8, d: d - 1.8 });
     addRoof(cx, cz, w + 0.4, d + 0.4, roofC);
+    var hw = w * 0.34, hd = d * 0.34;
+    add('box', roofC, cx, h + 0.08, cz - (d + hd) / 4, w + 0.3, 0.16, (d - hd) / 2);
+    add('box', roofC, cx, h + 0.08, cz + (d + hd) / 4, w + 0.3, 0.16, (d - hd) / 2);
+    add('box', roofC, cx - (w + hw) / 4, h + 0.08, cz, (w - hw) / 2, 0.16, hd);
+    add('box', roofC, cx + (w + hw) / 4, h + 0.08, cz, (w - hw) / 2, 0.16, hd);
     var t = 0.42;
     addBlock(cx - (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
     addBlock(cx + (w - w * 0.34) / 4, cz - d / 2, (w - w * 0.34) / 2, h, t, wallC);
@@ -584,6 +589,41 @@
   }
   for (var bi = 0; bi < CFG.bots; bi++) spawnBot(bi);
 
+  /* ------------------------------------------------------------------ contact shadows */
+  var shadowTex = (function () {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    var rad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+    rad.addColorStop(0, 'rgba(0,0,0,0.5)');
+    rad.addColorStop(0.6, 'rgba(0,0,0,0.22)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rad; g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  })();
+  var shadowGeo = new T.PlaneGeometry(1.7, 1.7);
+  var shadowMat = new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.85 });
+  var shadows = new T.InstancedMesh(shadowGeo, shadowMat, CFG.bots + 1);
+  shadows.frustumCulled = false;
+  shadows.renderOrder = 1;
+  scene.add(shadows);
+  var shadowMtx = new T.Matrix4(), shadowQ = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+  var shadowV = new T.Vector3(), shadowS = new T.Vector3(1, 1, 1);
+  function updateShadows() {
+    var n = 0;
+    for (var i = 0; i < bots.length; i++) {
+      var b = bots[i];
+      if (!b.alive) continue;
+      var dd = Math.hypot(b.pos.x - player.pos.x, b.pos.z - player.pos.z);
+      if (dd > 45) continue;
+      shadowMtx.compose(shadowV.set(b.pos.x, 0.035, b.pos.z), shadowQ, shadowS);
+      shadows.setMatrixAt(n++, shadowMtx);
+    }
+    shadowMtx.compose(shadowV.set(player.pos.x, 0.035, player.pos.z), shadowQ, shadowS);
+    shadows.setMatrixAt(n++, shadowMtx);
+    shadows.count = n;
+    shadows.instanceMatrix.needsUpdate = true;
+  }
+
   /* ------------------------------------------------------------------ loot */
   var loot = [];
   var LOOT_DEF = [
@@ -900,6 +940,7 @@
     player.pitch = clamp(player.pitch - dy * 0.0034 * sens, -0.75, 0.7);
   }
   function onUp(e) {
+    firing = false;
     stickEnd(e);
     if (look.active && e.pointerId === look.id) { look.active = false; look.id = -1; }
   }
@@ -1570,6 +1611,8 @@
         if (fm.opacity === 0) fbo.mesh.userData.flash.visible = false;
       }
     }
+
+    updateShadows();
 
     // tracers
     for (var ti = tracers.length - 1; ti >= 0; ti--) {
