@@ -615,17 +615,18 @@
     var shape = lootGeo(kind);
     var holder = new T.Group();
     holder.add(new T.Mesh(shape.body, mat(d.c)));
-    holder.add(new T.Mesh(shape.detail, shape.dmat));
+    var detailMesh = new T.Mesh(shape.detail, shape.dmat);
+    holder.add(detailMesh);
     holder.position.y = 0.52;
     holder.rotation.x = kind === 'medkit' || kind === 'armor' || kind === 'ammo' ? 0 : 0.12;
     holder.scale.setScalar(0.95);
     g.add(holder);
-    var ring = new T.Mesh(new T.RingGeometry(0.4, 0.54, 18),
-      new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+    var ring = new T.Mesh(new T.RingGeometry(0.34, 0.46, 18),
+      new T.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.32, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
     g.position.set(x, 0, z);
     scene.add(g);
-    loot.push({ kind: kind, def: d, mesh: g, box: holder, pos: new T.Vector3(x, 0, z), t: 0 });
+    loot.push({ kind: kind, def: d, mesh: g, box: holder, detail: detailMesh, ring: ring, pos: new T.Vector3(x, 0, z), t: 0 });
   }
   // loot around places + a few in the open
   function spawnAllLoot() {
@@ -1463,8 +1464,10 @@
     for (var s = 0; s < loot.length; s++) {
       var it = loot[s];
       var ld = Math.hypot(it.pos.x - player.pos.x, it.pos.z - player.pos.z);
-      it.mesh.visible = ld < 48;
+      it.mesh.visible = ld < 34;
       if (!it.mesh.visible) continue;
+      if (it.detail) it.detail.visible = ld < 20;
+      if (it.ring) it.ring.visible = ld < 26;
       it.t += dt;
       it.box.rotation.y += dt * 2;
       it.box.position.y = 0.55 + Math.sin(it.t * 2.6) * 0.09;
