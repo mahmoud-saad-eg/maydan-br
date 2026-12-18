@@ -458,11 +458,49 @@
     var g = AC.createGain(); g.gain.value = vol || 0.2;
     s.connect(f); f.connect(g); g.connect(master); s.start();
   }
+  var amb = null;
+  function ambient(on) {
+    if (!AC) return;
+    if (on && !amb) {
+      var dur = 4, n = AC.sampleRate * dur, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < n; i++) { last = last * 0.985 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 5; }
+      var src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+      var flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+      var g = AC.createGain(); g.gain.value = 0.05;
+      src.connect(flt); flt.connect(g); g.connect(master); src.start();
+      amb = { src: src };
+    } else if (!on && amb) {
+      try { amb.src.stop(); } catch (e) { }
+      amb = null;
+    }
+  }
   var SFX = {
     shot: function (w) { blip(w === 'sniper' ? 150 : w === 'smg' ? 280 : 240, 0.07, 'square', w === 'sniper' ? 0.14 : 0.1, 60); noise(0.07, w === 'sniper' ? 0.18 : 0.12, 2600); },
     hit: function () { blip(900, 0.05, 'triangle', 0.08, 1300); },
     kill: function () { blip(520, 0.09, 'triangle', 0.1, 880); },
-    pickup: function () { blip(700, 0.08, 'sine', 0.1, 1200); },
+    pickup: function (kind) {
+      if (kind === 'medkit') {
+        blip(560, 0.09, 'sine', 0.09, 840);
+        setTimeout(function () { blip(840, 0.11, 'sine', 0.07, 1120); }, 70);
+      } else if (kind === 'armor') {
+        blip(430, 0.1, 'triangle', 0.09, 300); noise(0.07, 0.1, 3400);
+      } else if (kind === 'ammo') {
+        blip(760, 0.045, 'square', 0.06, 620);
+      } else {
+        blip(620, 0.08, 'sawtooth', 0.07, 1080);
+        setTimeout(function () { blip(1080, 0.09, 'square', 0.06, 1400); }, 80);
+      }
+    },
+    win: function () {
+      blip(523, 0.15, 'triangle', 0.11, 523);
+      setTimeout(function () { blip(659, 0.15, 'triangle', 0.11, 659); }, 150);
+      setTimeout(function () { blip(784, 0.32, 'triangle', 0.12, 784); }, 300);
+    },
+    lose: function () {
+      blip(330, 0.18, 'sawtooth', 0.09, 300);
+      setTimeout(function () { blip(247, 0.2, 'sawtooth', 0.08, 200); }, 180);
+      setTimeout(function () { blip(165, 0.5, 'sine', 0.09, 110); }, 380);
+    },
     reload: function () { blip(320, 0.06, 'square', 0.06, 200); },
     hurt: function () { noise(0.16, 0.18, 700); blip(120, 0.14, 'sawtooth', 0.08, 60); },
     land: function () { noise(0.25, 0.2, 500); },
@@ -834,7 +872,7 @@
           r: z.r
         };
         SFX.zone();
-        banner('المنطقة بتقفل', 1800);
+        banner('المنطقة بتقفل · فاضل ' + ar(aliveCount()), 1800);
       }
     } else if (zone.state === 'shrink') {
       var k = Math.min(1, zone.t / z.shrink);
@@ -885,10 +923,13 @@
   function play() {
     initAudio();
     goFullscreen();
+    ambient(true);
     resetGame();
   }
   function die() {
     G.state = 'dead';
+    ambient(false);
+    SFX.lose();
     el.endKicker.textContent = 'خلصت';
     el.endTitle.textContent = 'مت';
     el.endScore.textContent = ar(player.kills);
@@ -898,6 +939,8 @@
   }
   function win() {
     G.state = 'won';
+    ambient(false);
+    SFX.win();
     el.endKicker.textContent = 'كسبت';
     el.endTitle.textContent = 'آخر واحد واقف';
     el.endScore.textContent = ar(player.kills);
@@ -1123,7 +1166,7 @@
       player.reloadEnd = 0;
       pickupToast('لمّيت ' + w.n);
     }
-    SFX.pickup();
+    SFX.pickup(k);
   }
 
   /* ------------------------------------------------------------------ test hooks */
