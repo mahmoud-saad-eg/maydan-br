@@ -4,7 +4,7 @@
   var T = THREE;
 
   var CFG = {
-    mapR: 74, maxHp: 100, bots: 24,
+    mapR: 74, maxHp: 100, bots: 99,
     moveSpeed: 5.6, runSpeed: 8.4,
     dropY: 62, dropSpeed: 13,
     zoneDmg: [1, 2, 4, 7, 11, 16]
@@ -91,9 +91,13 @@
   };
   var geoBox = GEO.box, geoCyl = GEO.cyl;
   var geoSphere = new T.SphereGeometry(1, 8, 6);
+  var MAT_CACHE = {};
   function mat(c, o) {
+    var key = c + (o ? JSON.stringify(o) : '');
+    if (MAT_CACHE[key]) return MAT_CACHE[key];
     var m = new T.MeshLambertMaterial({ color: c });
     if (o) Object.keys(o).forEach(function (k) { m[k] = o[k]; });
+    MAT_CACHE[key] = m;
     return m;
   }
   function add(g, c, x, y, z, sx, sy, sz, rx, ry) {
@@ -337,6 +341,7 @@
     var alertM = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), new T.MeshBasicMaterial({ color: 0xff3b30 }));
     alertM.position.set(0, 2.02, 0); alertM.visible = false; g.add(alertM);
     g.userData.legs = [legL, legR];
+    g.userData.small = [pack, armL, armR, rg];
     g.userData.flash = fl;
     g.userData.alert = alertM;
     return g;
@@ -815,21 +820,29 @@
   function botThink(b, dt) {
     if (!b.alive) return;
     b.repath -= dt;
-    // pick target
-    var bestT = null, bestD = 42;
-    if (player.alive) {
-      var dp = b.pos.distanceTo(player.pos);
-      if (dp < bestD && los(b.pos.x, b.pos.z, player.pos.x, player.pos.z)) { bestD = dp; bestT = 'player'; }
+    // pick target: re-scan a few times a second, not every frame (99 bots)
+    if (b.target && b.target !== 'player' && !b.target.alive) b.target = null;
+    if (b.target === 'player' && !player.alive) b.target = null;
+    b.scan = (b.scan || 0) - dt;
+    if (b.scan <= 0 || !b.target) {
+      b.scan = 0.2 + (b.id % 9) * 0.035;
+      var bestT = null, bestD = 30;
+      if (player.alive) {
+        var dp = b.pos.distanceTo(player.pos);
+        if (dp < bestD && los(b.pos.x, b.pos.z, player.pos.x, player.pos.z)) { bestD = dp; bestT = 'player'; }
+      }
+      for (var i = 0; i < bots.length; i++) {
+        var o = bots[i];
+        if (o === b || !o.alive) continue;
+        var d = b.pos.distanceTo(o.pos);
+        if (d < bestD && los(b.pos.x, b.pos.z, o.pos.x, o.pos.z)) { bestD = d; bestT = o; }
+      }
+      var prevTarget = b.target;
+      b.target = bestT;
+      if (bestT && prevTarget !== bestT) { b.alert = 1.1; b.cd = Math.max(b.cd, 0.3); }
     }
-    for (var i = 0; i < bots.length; i++) {
-      var o = bots[i];
-      if (o === b || !o.alive) continue;
-      var d = b.pos.distanceTo(o.pos);
-      if (d < bestD && los(b.pos.x, b.pos.z, o.pos.x, o.pos.z)) { bestD = d; bestT = o; }
-    }
-    var prevTarget = b.target;
-    b.target = bestT;
-    if (bestT && prevTarget !== bestT) { b.alert = 1.1; b.cd = Math.max(b.cd, 0.3); }
+    var bestT = b.target;
+    var bestD = !bestT ? 999 : bestT === 'player' ? b.pos.distanceTo(player.pos) : b.pos.distanceTo(bestT.pos);
     if (b.alert > 0) b.alert -= dt;
     var am = b.mesh.userData.alert;
     if (b.target) {
@@ -1180,11 +1193,16 @@
       it.box.rotation.y += dt * 2;
       it.box.position.y = 0.55 + Math.sin(it.t * 2.6) * 0.09;
     }
-    // same for far-away bots
+    // same for far-away bots: drop the tiny parts early, hide them past 65m
     for (var vb = 0; vb < bots.length; vb++) {
       var vbo = bots[vb];
       if (!vbo.alive) continue;
-      vbo.mesh.visible = Math.hypot(vbo.pos.x - player.pos.x, vbo.pos.z - player.pos.z) < 85;
+      var vd = Math.hypot(vbo.pos.x - player.pos.x, vbo.pos.z - player.pos.z);
+      vbo.mesh.visible = vd < 65;
+      if (!vbo.mesh.visible) continue;
+      var fine = vd < 26;
+      var sm = vbo.mesh.userData.small;
+      for (var si = 0; si < sm.length; si++) sm[si].visible = fine;
     }
 
     // bot muzzle flashes
