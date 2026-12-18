@@ -1106,12 +1106,21 @@
     }
     muzzle.material.opacity *= Math.pow(0.0001, dt);
 
-    // loot spin
+    // loot spin (only what is close enough to see, to keep draw calls down on phones)
     for (var s = 0; s < loot.length; s++) {
       var it = loot[s];
+      var ld = Math.hypot(it.pos.x - player.pos.x, it.pos.z - player.pos.z);
+      it.mesh.visible = ld < 48;
+      if (!it.mesh.visible) continue;
       it.t += dt;
       it.box.rotation.y += dt * 2;
       it.box.position.y = 0.55 + Math.sin(it.t * 2.6) * 0.09;
+    }
+    // same for far-away bots
+    for (var vb = 0; vb < bots.length; vb++) {
+      var vbo = bots[vb];
+      if (!vbo.alive) continue;
+      vbo.mesh.visible = Math.hypot(vbo.pos.x - player.pos.x, vbo.pos.z - player.pos.z) < 85;
     }
 
     // bot muzzle flashes
