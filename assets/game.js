@@ -300,10 +300,19 @@
       add('circle', 0x4f7a44, p.x, 0.03, p.z, 15, 15, 1, -Math.PI / 2, 0);
       add('box', 0xd8d3c4, p.x, 0.045, p.z, 18, 0.05, 0.35);
       add('circle', 0xd8d3c4, p.x, 0.05, p.z, 4.5, 4.5, 1, -Math.PI / 2, 0);
-      addBlock(p.x, p.z - 17, 34, 3.4, 4.2, 0x9a9384);
-      addBlock(p.x, p.z + 17, 34, 3.4, 4.2, 0x9a9384);
-      addBlock(p.x - 17, p.z, 4.2, 3.4, 30, 0x9a9384);
-      addBlock(p.x + 17, p.z, 4.2, 3.4, 30, 0x9a9384);
+      addBlock(p.x, p.z - 17.6, 34, 5.0, 4.4, 0x9a9384);
+      addBlock(p.x, p.z + 17.6, 34, 5.0, 4.4, 0x9a9384);
+      addBlock(p.x - 17.6, p.z, 4.4, 5.0, 30, 0x9a9384);
+      addBlock(p.x + 17.6, p.z, 4.4, 5.0, 30, 0x9a9384);
+      // stepped rows in front of each stand
+      for (i = 0; i < 3; i++) {
+        var st = 1.0 + i * 1.5;
+        add('box', 0x8b8478, p.x, st, p.z - 15.2 + i * 0.9, 32, st * 2, 0.85);
+        add('box', 0x8b8478, p.x, st, p.z + 15.2 - i * 0.9, 32, st * 2, 0.85);
+      }
+      // roof over the two long sides
+      add('box', 0xd8d3c4, p.x, 6.1, p.z - 17.6, 35, 0.35, 6.5);
+      add('box', 0xd8d3c4, p.x, 6.1, p.z + 17.6, 35, 0.35, 6.5);
       for (i = 0; i < 5; i++) {
         add('box', 0x3d5f8a, p.x - 14 + i * 7, 3.5, p.z - 16.4, 5, 0.5, 0.6);
         add('box', 0x3d5f8a, p.x - 14 + i * 7, 3.5, p.z + 16.4, 5, 0.5, 0.6);
@@ -487,17 +496,17 @@
   }
   var zoneWall = new T.Mesh(
     new T.CylinderGeometry(1, 1, 1, 64, 1, true),
-    new T.MeshBasicMaterial({ color: 0xff4fa3, map: zoneTex(), transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false })
+    new T.MeshBasicMaterial({ color: 0xff74b4, map: zoneTex(), transparent: true, opacity: 0.4, side: T.DoubleSide, depthWrite: false, fog: true })
   );
   zoneWall.position.y = 7; scene.add(zoneWall);
-  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0xff7fc0, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
+  var zoneRing = new T.Mesh(new T.RingGeometry(0.985, 1, 96), new T.MeshBasicMaterial({ color: 0xff8fc6, transparent: true, opacity: 0.7, side: T.DoubleSide, depthWrite: false }));
   zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.y = 0.06; scene.add(zoneRing);
 
   function setZoneRadius(r) {
     zone.r = r;
-    zoneWall.scale.set(r, 14, r);
+    zoneWall.scale.set(r, 9, r);
     zoneRing.scale.set(r, r, 1);
-    zoneWall.position.set(zone.cx, 7, zone.cz);
+    zoneWall.position.set(zone.cx, 4.5, zone.cz);
     zoneRing.position.set(zone.cx, 0.06, zone.cz);
   }
   setZoneRadius(zone.r);
@@ -1723,7 +1732,7 @@
       }
       if (player.y <= 1.7) {
         player.y = 1.7;
-        pushOut(player.pos, 1.1);
+        pushOut(player.pos, 2.6);
         chute.visible = false;
         player.dphase = 'ground';
         G.state = 'play';
@@ -1885,6 +1894,13 @@
     if (vigT > 0) { vigT = Math.max(0, vigT - dt); el.vig.style.opacity = 0.35 + vigT * 0.5; }
     else el.vig.style.opacity = 0.28;
 
+    // the zone wall only shows up when you are near it, so the horizon stays sky
+    (function () {
+      var dEdge = Math.abs(Math.hypot(player.pos.x - zone.cx, player.pos.z - zone.cz) - zone.r);
+      var want = dEdge < 18 ? 0.42 : dEdge < 45 ? 0.24 : 0.08;
+      var m = zoneWall.material;
+      m.opacity += (want - m.opacity) * Math.min(1, dt * 3);
+    })();
     if (G.state === 'play') {
       var moving = Math.abs(stick.x) + Math.abs(stick.y) + (keys['w'] || keys['a'] || keys['s'] || keys['d'] ? 1 : 0);
       if (moving > 0.15) {
