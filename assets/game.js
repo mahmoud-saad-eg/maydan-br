@@ -113,6 +113,10 @@
     add('box', color, x, h / 2, z, w, h, d, 0, ry || 0);
     if (h > 1.1) blockers.push({ x: x, z: z, hw: w / 2, hd: d / 2 });
   }
+  function shade(c, f) {
+    var r = ((c >> 16) & 255) * f | 0, g = ((c >> 8) & 255) * f | 0, b = (c & 255) * f | 0;
+    return (r << 16) | (g << 8) | b;
+  }
   function addRoof(x, z, w, d, color) {
     add('box', color, x, 0.12, z, w, 0.25, d);
   }
@@ -179,6 +183,14 @@
     addBlock(cx, cz + d / 2, w, h, t, wallC);
     addBlock(cx - w / 2, cz, t, h, d, wallC);
     addBlock(cx + w / 2, cz, t, h, d, wallC);
+    // the inside faces of the walls are in the roof's shade
+    var lin = shade(wallC, 0.66), lt = 0.06, ly = h * 0.5;
+    add('box', lin, cx, ly, cz + d / 2 - t / 2 - lt, w - 0.2, h - 0.1, lt);
+    add('box', lin, cx - w / 2 + t / 2 + lt, ly, cz, lt, h - 0.1, d - 0.2);
+    add('box', lin, cx + w / 2 - t / 2 - lt, ly, cz, lt, h - 0.1, d - 0.2);
+    var dg = w * 0.34;
+    add('box', lin, cx - (dg + (w - dg) / 2) / 2, ly, cz - d / 2 + t / 2 + lt, (w - dg) / 2 - 0.1, h - 0.1, lt);
+    add('box', lin, cx + (dg + (w - dg) / 2) / 2, ly, cz - d / 2 + t / 2 + lt, (w - dg) / 2 - 0.1, h - 0.1, lt);
     // roofline trim so the silhouette reads as a building
     add('box', 0x4c453c, cx, h - 0.08, cz - d / 2, w + 0.14, 0.26, t + 0.14);
     add('box', 0x4c453c, cx, h - 0.08, cz + d / 2, w + 0.14, 0.26, t + 0.14);
@@ -202,7 +214,7 @@
       addBlock(cx + (Math.random() < 0.5 ? -1 : 1) * w * 0.16, cz - d * 0.3, pw, h * 0.88, d * 0.24, 0xb6a992);
     }
     // floor inside is in the roof's shade, so it reads darker than the grass
-    add('box', 0x6d6558, cx, 0.04, cz, w - 0.9, 0.03, d - 0.9);
+    add('box', 0x585045, cx, 0.04, cz, w - 0.9, 0.03, d - 0.9);
     // ceiling lamp and the warm pool it throws on the floor
     add('box', 0xfff2cc, cx, h - 0.42, cz, 0.46, 0.1, 0.46);
     add('box', 0x5b5348, cx, h - 0.24, cz, 0.05, 0.26, 0.05);
