@@ -1973,7 +1973,7 @@
     // the zone wall only shows up when you are near it, so the horizon stays sky
     (function () {
       var dEdge = Math.abs(Math.hypot(player.pos.x - zone.cx, player.pos.z - zone.cz) - zone.r);
-      var want = dEdge < 18 ? 0.42 : dEdge < 45 ? 0.24 : 0.08;
+      var want = dEdge < 18 ? 0.3 : dEdge < 45 ? 0.18 : 0.06;
       var m = zoneWall.material;
       m.opacity += (want - m.opacity) * Math.min(1, dt * 3);
     })();
