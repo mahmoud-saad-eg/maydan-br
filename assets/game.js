@@ -572,18 +572,19 @@
 
   /* ------------------------------------------------------------------ player */
   var W = {
-    pistol: { id: 'pistol', n: 'مسدس', dmg: 17, rof: 0.28, mag: 12, spread: 2.4, range: 55, res: 999, reload: 0.95, kick: 0.6, tracer: 0xffe6a0, model: 'pistol' },
-    smg: { id: 'smg', n: 'رشاش', dmg: 12, rof: 0.075, mag: 36, spread: 3.6, range: 60, res: 180, reload: 1.1, kick: 0.5, tracer: 0xffe6a0, model: 'smg' },
-    rifle: { id: 'rifle', n: 'بندقية', dmg: 24, rof: 0.15, mag: 30, spread: 1.9, range: 110, res: 150, reload: 1.5, kick: 0.95, tracer: 0xffe6a0, model: 'rifle' },
-    sniper: { id: 'sniper', n: 'قناصة', dmg: 82, rof: 1.15, mag: 5, spread: 0.45, range: 220, res: 30, reload: 2.2, kick: 1.7, tracer: 0xd8f4ff, model: 'sniper' },
-    shotgun: { id: 'shotgun', n: 'شوزن', dmg: 15, rof: 0.8, mag: 6, spread: 9, range: 34, res: 36, reload: 2.4, kick: 1.6, pellets: 8, falloff: [7, 26, 0.22], tracer: 0xffd08a, model: 'shotgun' },
-    lmg: { id: 'lmg', n: 'رشاش تقيل', dmg: 16, rof: 0.075, mag: 80, spread: 4.6, range: 85, res: 240, reload: 3.3, kick: 1.15, tracer: 0xffcf6a, model: 'lmg' }
+    pistol: { id: 'pistol', n: 'مسدس', dmg: 17, rof: 0.28, mag: 12, spread: 2.4, range: 55, res: 999, reload: 0.95, kick: 0.6, tracer: 0xffe6a0, model: 'pistol', zoom: 50 },
+    smg: { id: 'smg', n: 'رشاش', dmg: 12, rof: 0.075, mag: 36, spread: 3.6, range: 60, res: 180, reload: 1.1, kick: 0.5, tracer: 0xffe6a0, model: 'smg', zoom: 44 },
+    rifle: { id: 'rifle', n: 'بندقية', dmg: 24, rof: 0.15, mag: 30, spread: 1.9, range: 110, res: 150, reload: 1.5, kick: 0.95, tracer: 0xffe6a0, model: 'rifle', zoom: 33 },
+    sniper: { id: 'sniper', n: 'قناصة', dmg: 82, rof: 1.15, mag: 5, spread: 0.45, range: 220, res: 30, reload: 2.2, kick: 1.7, tracer: 0xd8f4ff, model: 'sniper', zoom: 23 },
+    shotgun: { id: 'shotgun', n: 'شوزن', dmg: 15, rof: 0.8, mag: 6, spread: 9, range: 34, res: 36, reload: 2.4, kick: 1.6, pellets: 8, falloff: [7, 26, 0.22], tracer: 0xffd08a, model: 'shotgun', zoom: 47 },
+    lmg: { id: 'lmg', n: 'رشاش تقيل', dmg: 16, rof: 0.075, mag: 80, spread: 4.6, range: 85, res: 240, reload: 3.3, kick: 1.15, tracer: 0xffcf6a, model: 'lmg', zoom: 38 }
   };
 
   var player = {
     pos: new T.Vector3(0, 0, 0), yaw: 0, pitch: 0, hp: CFG.maxHp, armor: 0,
     weapon: W.pistol, mag: W.pistol.mag, res: W.pistol.res,
-    alive: true, y: 0, vy: 0, lastShot: 0, reloadEnd: 0, kick: 0, bob: 0, hurtT: 0, kills: 0
+    alive: true, y: 0, vy: 0, lastShot: 0, reloadEnd: 0, kick: 0, bob: 0, hurtT: 0, kills: 0,
+    punch: 0, punchV: 0, drawUntil: 0
   };
 
   var G = { state: 'menu', time: 0, botsAlive: 0, place: 0, best: 0 };
@@ -1175,7 +1176,7 @@
     look.moved += Math.abs(dx) + Math.abs(dy);
     var sens = aiming ? 0.55 : 1;
     player.yaw -= dx * 0.0042 * sens;
-    player.pitch = clamp(player.pitch - dy * 0.0034 * sens, -0.75, 0.7);
+    player.pitch = clamp(player.pitch - dy * 0.0034 * sens, -0.85, 0.8);
   }
   function onUp(e) {
     firing = false;
@@ -1300,9 +1301,11 @@
     if (player.reloadEnd > now) return;
     if (now - player.lastShot < w.rof) return;
     if (player.mag <= 0) { startReload(); return; }
+    if (now < player.drawUntil) return;
     player.lastShot = now;
     player.mag--;
     player.kick = Math.min(1.7, player.kick + (w.kick || 0.9));
+    player.punchV += (w.kick || 0.9) * 0.011;
     SFX.shot(w.id);
     muzzle.material.opacity = 0.9;
 
@@ -1723,7 +1726,7 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, clock.getDelta());
     G.time += dt;
-    var targetFov = aiming ? (portrait() ? 46 : 40) : (portrait() ? 74 : 64);
+    var targetFov = aiming ? (player.weapon.zoom || 40) : (portrait() ? 74 : 64);
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 14);
       camera.updateProjectionMatrix();
@@ -1824,7 +1827,7 @@
     // camera
     var bob = Math.sin(player.bob) * 0.035;
     camera.position.set(player.pos.x, player.y + bob, player.pos.z);
-    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    camera.rotation.set(player.pitch + player.punch, player.yaw, 0, 'YXZ');
 
     // own body, seen in third person
     var showBody = thirdPerson && (G.state === 'play' || G.state === 'drop');
@@ -1844,7 +1847,7 @@
       var fwx = -Math.sin(player.yaw), fwz = -Math.cos(player.yaw);
       var back = aiming ? 1.9 : 3.4, lift = aiming ? 1.55 : 1.75;
       camera.position.set(player.pos.x - fwx * back, player.y - 1.7 + lift, player.pos.z - fwz * back);
-      camera.rotation.set(player.pitch * 0.7, player.yaw, 0, 'YXZ');
+      camera.rotation.set(player.pitch * 0.7 + player.punch, player.yaw, 0, 'YXZ');
     }
     if (G.state === 'drop' && player.dphase === 'plane') {
       var cd = plane.userData.dir || 0;
@@ -1856,7 +1859,13 @@
       camera.rotation.y = player.yaw;
     }
     if (chute.visible) chute.position.set(player.pos.x, player.y, player.pos.z);
+    player.punch += player.punchV;
+    player.punchV *= Math.pow(0.02, dt);
+    player.punch *= Math.pow(0.06, dt);
     syncGun();
+    var drawLeft = Math.max(0, player.drawUntil - performance.now() / 1000);
+    gunRoot.position.y = -0.215 - drawLeft * 0.7;
+    gunRoot.rotation.z = drawLeft * 0.5;
     gunRoot.visible = G.state === 'play' && !thirdPerson;
     if (G.state === 'play') {
       player.kick *= Math.pow(0.0025, dt);
@@ -1963,6 +1972,7 @@
       else { player.res += 45; pickupToast('ذخيرة +٤٥'); }
     } else {
       var w = W[k];
+      player.drawUntil = performance.now() / 1000 + 0.5;
       player.weapon = w;
       player.mag = w.mag;
       player.res = Math.max(w.res * 0.5, player.res);
